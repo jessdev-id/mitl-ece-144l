@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#080D1A" name="theme-color"/>
+<title>Campus Network Design Project | ECE144L | Mapúa MCL</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&amp;family=Montserrat:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Montserrat', 'sans-serif'], mono: ['Fira Code', 'monospace'] }, colors: { mapua: { red: '#E31B23', redDark: '#C51017', redBright: '#FF2E36', navy: '#112244', navyDark: '#0A1428', navyLight: '#1B3461', silver: '#CBD5E1', darkBg: '#080D1A', card: '#0F1A2E', panel: '#162540', border: '#23385C' } } } } }</script>
+<style>
+
+    :root {
+      color-scheme: dark;
+      --bg: #080e19;
+      --panel: #111d30;
+      --panel-2: #17263c;
+      --line: #2c3d56;
+      --text: #f6f8fd;
+      --muted: #aab9cd;
+      --red: #e31b23;
+      --green: #75d8ad;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse 70% 440px at 12% -4%, rgba(227,27,35,.15), transparent 75%),
+        radial-gradient(ellipse 65% 520px at 94% 14%, rgba(56,109,166,.17), transparent 75%),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .container { width: min(1140px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar {
+      background: rgba(9,16,28,.88);
+      border-bottom: 1px solid #28364c;
+      backdrop-filter: blur(12px);
+    }
+    .topbar-inner {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-size: .95rem; font-weight: 850; letter-spacing: .07em; }
+    .brand span:first-child { color: #fff; }
+    .brand span { color: var(--red); }
+    .topbar small { color: var(--muted); font-size: .75rem; }
+
+    .hero { padding: 37px 0 30px; }
+    .hero-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+    /* Course title is unboxed, matching the laboratory page's open header. */
+    .hero-copy {
+      min-width: 0;
+      padding: 18px 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .eyebrow {
+      color: #c3d4e8;
+      font-size: .71rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(1.85rem, 3.5vw, 3.05rem);
+      line-height: 1.13;
+      letter-spacing: -.045em;
+      margin: 12px 0 14px;
+      max-width: 620px;
+    }
+    h1 span { color: #fff; }
+    .hero-description { color: #b8c8da; font-size: .93rem; max-width: 580px; margin: 0; }
+    .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+    .pill {
+      padding: 5px 11px;
+      font-size: .73rem;
+      font-weight: 650;
+      border: 1px solid #40506a;
+      border-radius: 999px;
+      color: #d9e6f7;
+      background: rgba(15,28,47,.7);
+    }
+
+    .instructor {
+      border-radius: 19px;
+      border: 1px solid #32475f;
+      padding: 27px 28px;
+      background: linear-gradient(150deg, #1c304a, #111d30);
+      position: relative;
+      overflow: hidden;
+    }
+    .instructor::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 95px;
+      height: 3px;
+      background: var(--red);
+    }
+    .instructor-label {
+      color: #b7cbe4;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+    .instructor h2 { font-size: 1.22rem; margin: 12px 0 17px; line-height: 1.35; }
+    .instructor-divider { height: 1px; background: #3a4d66; margin-bottom: 15px; }
+    .instructor p { margin: 7px 0; color: #c0cee0; font-size: .83rem; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 6px 0 18px;
+    }
+    .section-heading h2 { margin: 0; font-size: 1.48rem; letter-spacing: -.025em; }
+    .section-heading p { color: var(--muted); margin: 4px 0 0; font-size: .87rem; }
+    .search {
+      width: min(300px, 100%);
+      border: 1px solid #40536f;
+      border-radius: 11px;
+      background: #16243a;
+      color: #fff;
+      padding: 11px 14px;
+      font: inherit;
+    }
+    .search::placeholder { color: #a1b1c6; }
+    .search:focus-visible, .lab-card:focus-visible {
+      outline: 2px solid #f04c52;
+      outline-offset: 3px;
+    }
+
+    .part {
+      margin: 0 0 16px;
+      border: 1px solid #293b53;
+      border-radius: 17px;
+      background: linear-gradient(135deg, #122036, #101a2c);
+      padding: 20px 22px 22px;
+    }
+    .part-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding-bottom: 14px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #2d4058;
+      background: none;
+      box-shadow: none;
+    }
+    /* Only the learning-section label receives the Mapúa Red highlight. */
+    .part-label {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: #E31B23;
+      color: #FFFFFF;
+      font-size: .69rem;
+      font-weight: 850;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .part-heading h3 {
+      color: #F6F8FD;
+      margin: 8px 0 2px;
+      font-size: 1.15rem;
+      letter-spacing: -.015em;
+    }
+    .part-heading p { color: var(--muted); margin: 0; font-size: .78rem; }
+    .part-count {
+      color: #c4d2e5;
+      background: #1e3149;
+      border: 1px solid #354b65;
+      border-radius: 999px;
+      padding: 5px 11px;
+      white-space: nowrap;
+      font-size: .73rem;
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 11px;
+    }
+    .lab-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 155px;
+      padding: 15px 16px;
+      border: 1px solid #354960;
+      border-radius: 12px;
+      background: linear-gradient(155deg, #1b2e48, #16243a);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    a.lab-card { border-top: 2px solid var(--red); }
+    a.lab-card:hover {
+      transform: translateY(-3px);
+      border-color: #db565b;
+      box-shadow: 0 12px 28px rgba(0,0,0,.24);
+    }
+    .lab-card.locked {
+      background: #142136;
+      border-color: #2a3c52;
+    }
+
+    /* Assessment assessments are visually distinct from chapter labs. */
+    .lab-card.capstone {
+      border: 1px solid rgba(227, 27, 35, .65);
+      background: linear-gradient(145deg, #342037, #1b2943 80%);
+    }
+
+    .lab-card.capstone.available {
+      border-top: 3px solid #E31B23;
+    }
+
+    .lab-card.capstone h4 {
+      color: #fff;
+    }
+
+    .lab-card.capstone .lab-number {
+      color: #ffb9bc;
+    }
+
+    .lab-card.capstone .lab-action {
+      color: #fff;
+    }
+
+    a.lab-card.capstone:hover {
+      border-color: #ff636a;
+      background: linear-gradient(145deg, #45233a, #223856);
+    }
+    .lab-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 11px; }
+    .lab-number {
+      color: #b8d0ed;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+    .status {
+      font-size: .67rem;
+      color: #a8b7c9;
+      background: #223047;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status.ready { color: #9be9c7; background: #173b36; }
+    .lab-card h4 { font-size: .95rem; line-height: 1.35; margin: 0 0 6px; }
+    .lab-card p { font-size: .76rem; line-height: 1.45; color: #adbed2; margin: 0; }
+    .lab-action {
+      margin-top: auto;
+      padding-top: 15px;
+      color: #d6e8fb;
+      font-size: .75rem;
+      font-weight: 750;
+    }
+    a.lab-card .lab-action { color: #ff7a7e; }
+    .locked .lab-action { color: #8295ac; }
+
+    #no-results { padding: 22px; color: var(--muted); }
+    [hidden] { display: none !important; }
+    footer {
+      border-top: 1px solid #2a3b51;
+      margin-top: 42px;
+      padding: 25px 0 32px;
+      background: #0a1220;
+      color: #9aaac0;
+      font-size: .76rem;
+    }
+    .footer-content { text-align: center; max-width: 900px; }
+    .footer-content p { margin: 4px 0; }
+
+    @media (max-width: 950px) {
+      .lab-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 750px) {
+      .hero-main { grid-template-columns: 1fr; }
+      .hero { padding-top: 20px; }
+      .hero-copy { padding: 12px 0; }
+      .instructor { padding: 23px; }
+      .section-heading { flex-direction: column; align-items: stretch; }
+      .search { width: 100%; }
+      .topbar small { display: none; }
+    }
+    @media (max-width: 520px) {
+      .container { width: min(100% - 26px, 1140px); }
+      .lab-grid { grid-template-columns: 1fr; }
+      .part { padding: 16px; }
+      .part-heading { align-items: flex-start; }
+      .part-count { display: none; }
+      .lab-card { min-height: 133px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+
+
+    /* Match lab1.html typography, instructor panel and hero exactly. */
+    html, body { font-family: "Montserrat", sans-serif !important; }
+    button, input, select, textarea { font-family: inherit; }
+    nav, header { font-family: "Montserrat", sans-serif !important; }
+    .glass-panel-navy { background: rgba(22,37,64,.95); border: 1px solid rgba(35,56,92,.6); }
+    header h1 { font-size: clamp(1.875rem, 4.2vw, 3rem); line-height: 1.25; letter-spacing: normal; margin: 0 0 1.25rem; max-width: none; }
+    header h1 span { color: #e2e8f0; }
+    header h2 { margin: 0; font-size: .75rem; }
+    header p { margin: 0; }
+    header aside p { margin: 0; }
+    header aside hr { margin: 0; }
+    footer { margin-top: 42px; font-size: .75rem; background: #0F1A2E; border-top: 1px solid #23385C; padding: 2rem 1rem; color: #94a3b8; }
+    footer p { margin: 0; }
+    footer p.mt-2 { margin-top: .5rem; }
+    footer p.text-mapua-redBright { color: #FF2E36; }
+    .part-label { display: inline-block; background: #E31B23; color: #fff; padding: 4px 9px; border-radius: 5px; letter-spacing: .08em; }
+  
+    /* Interactive bullet grid, behind all page content */
+    #interactive-grid { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; opacity:.9; }
+    body { isolation:isolate; background:#080D1A; }
+    body > nav, body > header, body > main, body > footer { position:relative; z-index:1; }
+    body > header { background:linear-gradient(to bottom,rgba(10,20,40,.91),rgba(15,26,46,.88),rgba(8,13,26,.78)) !important; }
+    body > main { background:transparent; }
+    .part { background:linear-gradient(135deg,rgba(18,32,54,.93),rgba(16,26,44,.93)); }
+    @media (prefers-reduced-motion:reduce) { #interactive-grid { opacity:.5; } }
+
+  </style>
+<style>
+  .syllabus-main { max-width:1140px; margin:auto; padding:36px 20px 56px; }
+  .syllabus-panel { background:rgba(15,26,46,.95); border:1px solid #2c405e; border-radius:17px; padding:clamp(19px,3vw,27px); margin-bottom:20px; }
+  .syllabus-panel h2 { font-size:1.25rem; font-weight:800; color:white; margin:0 0 14px; }
+  .syllabus-panel p { color:#cbd5e1; line-height:1.85; font-size:.9rem; }
+  .syllabus-kicker { display:inline-block; color:white; background:#E31B23; padding:5px 10px; border-radius:5px; font-size:.68rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; margin-bottom:13px; }
+  .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; margin-bottom:20px; }
+  .module-tile { background:linear-gradient(140deg,#1b304c,#111f34); border:1px solid #3a4e69; border-top:3px solid #E31B23; border-radius:14px; padding:20px; }
+  .module-tile h3 { font-size:1.14rem; font-weight:800; margin:7px 0; }
+  .module-tile p { color:#bfcde0; font-size:.83rem; line-height:1.7; }
+  .module-tile .module-tag { font-size:.68rem; letter-spacing:.12em; color:#e2e8f0; font-weight:800; text-transform:uppercase; }
+  .syllabus-table-wrap { overflow-x:auto; border:1px solid #334762; border-radius:12px; }
+  .syllabus-table { border-collapse:collapse; width:100%; font-size:.83rem; min-width:500px; }
+  .syllabus-table th { background:#223957; color:#fff; font-weight:800; text-align:left; padding:13px 15px; }
+  .syllabus-table td { border-top:1px solid #30435d; padding:12px 15px; color:#d3deec; vertical-align:top; }
+  .syllabus-table tbody tr:nth-child(even) { background:rgba(35,56,85,.23); }
+  .syllabus-table .emphasis td { background:rgba(227,27,35,.1); color:white; font-weight:800; }
+  .syllabus-table .numeric { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .syllabus-notice { border-left:3px solid #E31B23; padding:12px 15px; background:rgba(227,27,35,.09); border-radius:0 9px 9px 0; color:#cbd5e1; font-size:.82rem; line-height:1.75; margin-top:16px; }
+  .assessment-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+  .assessment-card { background:#162540; border:1px solid #354b67; border-radius:12px; padding:18px; }
+  .assessment-card h3 { font-size:1rem; font-weight:800; margin:0 0 4px; }
+  .assessment-card .weight { font-size:1.5rem; color:white; font-weight:900; margin-bottom:13px; }
+  .assessment-row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid #344660; font-size:.8rem; color:#cbd5e1; }
+  .assessment-row strong { white-space:nowrap; color:#fff; }
+  .assessment-row.sub { padding-left:12px; font-size:.75rem; }
+  .assessment-final { background:#182940; border:1px solid #435774; border-left:4px solid #E31B23; border-radius:12px; padding:18px; margin-top:15px; display:flex; justify-content:space-between; gap:15px; align-items:center; }
+  .assessment-final strong { font-size:1.45rem; }
+  .syllabus-formula { padding:15px; border-radius:10px; background:#0a1527; color:#e2e8f0; font-size:.82rem; margin-top:16px; text-align:center; font-weight:700; }
+  @media(max-width:700px){ .module-grid,.assessment-grid {grid-template-columns:1fr;} .syllabus-main{padding-top:24px;} }
+  @media print { #interactive-grid,nav {display:none!important;} body {background:#fff!important;color:#111!important;} .syllabus-panel,.module-tile,.assessment-card{break-inside:avoid;background:white;color:#111;border-color:#bbb;} .syllabus-panel p,.module-tile p,.syllabus-table td{color:#222;} }
+</style>
+<style>
+.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:20px}.project-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.project-grid .module-tile{min-width:0}.topology{margin:20px auto 4px;max-width:790px;text-align:center;background:#0a1527;border:1px solid #334762;border-radius:15px;padding:24px 15px}.node{background:#1b304c;border:1px solid #526c8c;border-radius:9px;padding:13px 9px;font-weight:800;font-size:.78rem;line-height:1.5;min-width:0}.topology>.node{max-width:290px;margin:auto}.node.external{background:#293b51}.node.router{background:#183b60}.node.core{background:#432336;border-color:#e31b23}.connector{height:26px;width:2px;background:#8fa8c8;margin:auto}.branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative}.branches:before{content:"";position:absolute;top:0;left:16.66%;right:16.66%;border-top:2px solid #8fa8c8}.branch{min-width:0}.services-note{margin-top:20px;color:#bfcde0;font-size:.75rem}.small-note{font-size:.79rem!important;color:#aab9cd!important;margin-top:14px}.cli{background:#07111f;border:1px solid #344660;border-left:3px solid #e31b23;border-radius:12px;padding:18px;color:#d7e8f8;font:13px/1.75 'Fira Code','Courier New',monospace;overflow:auto;white-space:pre}.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.test-item,.deliverables label{display:flex;gap:12px;align-items:flex-start;background:#162540;border:1px solid #354b67;border-radius:10px;padding:12px 14px;font-size:.82rem;color:#d3deec;cursor:pointer}.test-item input,.deliverables input{accent-color:#e31b23;margin-top:4px;flex:none}.test-progress{margin-top:14px;font-size:.8rem;color:#9be9c7;font-weight:700}.deliverables{display:grid;gap:9px}.rubric{display:grid;gap:13px}.rubric-row{display:grid;gap:6px}.rubric-head{display:flex;justify-content:space-between;gap:15px;font-size:.82rem;color:#dce8f8}.rubric-head strong{white-space:nowrap}.rubric-track{height:8px;background:#273a53;border-radius:99px;overflow:hidden}.rubric-fill{height:100%;background:#e31b23;border-radius:99px}.fault-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}.fault-grid div{border:1px solid #354b67;background:#162540;border-radius:9px;padding:13px;font-size:.78rem;color:#dce8f8}@media(max-width:800px){.project-grid.three{grid-template-columns:1fr}.fault-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.project-grid,.test-grid{grid-template-columns:1fr}.topology{padding:18px 8px}.branches{gap:5px}.node{font-size:.64rem;padding:11px 4px}.fault-grid{grid-template-columns:1fr}nav .flex.items-center.gap-1{flex-wrap:wrap;justify-content:flex-end}}
+</style><style>
+
+/* Group-specific assignment generator — syllabus palette and typography */
+.generator-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0; }
+.generator-field { display:flex; flex-direction:column; gap:7px; min-width:0; }
+.generator-field label { color:#cbd5e1; font-size:.77rem; font-weight:700; }
+.generator-field input,.generator-field select,.generator-field textarea { width:100%; border:1px solid #40536f; border-radius:9px; background:#0a1527; color:#fff; padding:11px 12px; font:inherit; font-size:.85rem; }
+.generator-field textarea { min-height:95px; resize:vertical; font-family:'Fira Code',monospace; }
+.generator-field input:focus-visible,.generator-field select:focus-visible,.generator-field textarea:focus-visible { outline:2px solid #E31B23; outline-offset:2px; }
+.generator-actions { display:flex; flex-wrap:wrap; gap:10px; margin:15px 0; }
+.generator-btn { background:#E31B23; color:white; font:inherit; font-size:.8rem; font-weight:800; border:1px solid #ff5c62; padding:11px 15px; border-radius:9px; cursor:pointer; }
+.generator-btn.secondary { background:#1b304c; border-color:#415775; }
+.generator-btn:disabled { opacity:.45; cursor:not-allowed; }
+.generator-error { color:#ffb9bc; font-size:.83rem; min-height:1.3em; }
+.generator-output { border:1px solid #40536f; border-radius:13px; padding:18px; background:#101e32; margin-top:18px; }
+.generator-output[hidden] { display:none; }
+.generator-output h3 { font-size:1.15rem; font-weight:800; margin:0 0 10px; }
+.generator-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:14px 0; }
+.generator-metric { background:#1b304c; border:1px solid #344a67; border-radius:10px; padding:13px; }
+.generator-metric small { display:block; color:#b8c8da; font-size:.7rem; }
+.generator-metric strong { display:block; font-size:1.15rem; margin-top:4px; overflow-wrap:anywhere; }
+.generator-note { font-size:.78rem; color:#b9c9dc; line-height:1.75; }
+.generator-status { border-left:3px solid #E31B23; padding:10px 13px; background:#251d31; font-size:.8rem; margin:12px 0; }
+.generator-table td:first-child { width:33%; font-weight:750; }
+@media(max-width:700px){.generator-grid,.generator-metrics{grid-template-columns:1fr;}}
+@media print { .generator-actions,.generator-inputs{display:none!important;} .generator-output{background:white!important;color:#111!important;} .generator-output *{color:#111!important;} }
+</style>
+</head>
+<body class="bg-mapua-darkBg text-slate-100 antialiased min-h-screen">
+<canvas aria-hidden="true" id="interactive-grid"></canvas>
+<nav class="sticky top-0 z-50 bg-mapua-card/95 backdrop-blur-md border-b border-mapua-border shadow-2xl">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between min-h-20 gap-5 py-3">
+<div class="flex items-center gap-3 min-w-0 shrink-0">
+<div class="w-11 h-11 shrink-0 rounded-xl bg-mapua-red flex items-center justify-center">
+<i class="fa-solid fa-network-wired text-xl"></i>
+</div>
+<div>
+<div class="font-black tracking-wider flex items-center gap-2 leading-tight">MAPÚA MCL
+            <span class="text-[10px] bg-mapua-navyLight px-2 py-1 rounded">MITL</span>
+</div>
+<div class="text-xs text-slate-300 font-semibold">ECE144L: Data Communications Laboratory</div>
+</div>
+</div>
+<div class="flex items-center gap-1 sm:gap-3 text-xs font-bold">
+<a class="px-3 py-2 rounded-lg hover:bg-mapua-panel transition" href="syllabus.html">Course Syllabus</a>
+<a class="px-3 py-2 rounded-lg hover:bg-mapua-panel transition" href="index.html#catalog-title">Laboratory Activities</a><a aria-current="page" class="px-3 py-2 rounded-lg bg-mapua-panel transition" href="campus_network_design_project.html">Design Project</a>
+</div>
+</div>
+</nav>
+<header class="bg-gradient-to-b from-mapua-navyDark via-mapua-card to-mapua-darkBg border-b border-mapua-border" id="overview">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10 items-center">
+<div class="lg:col-span-2 min-w-0">
+<div class="inline-block bg-mapua-red/20 border border-mapua-red/40 text-mapua-redBright rounded-full px-4 py-1 text-xs font-black mb-5">ECE144L · FINAL COURSE DESIGN PROJECT</div>
+<h1 class="text-3xl sm:text-5xl font-black leading-tight mb-5" id="page-title">Campus Network<br/><span class="text-slate-200">Design Project</span></h1>
+<p class="text-slate-300 leading-relaxed max-w-2xl">Design, implement, secure, verify, and troubleshoot a multi-building campus network using Cisco Packet Tracer.</p>
+</div>
+<aside class="glass-panel-navy rounded-2xl p-6 text-xs space-y-3 w-full self-center">
+<h2 class="text-mapua-redBright uppercase font-black tracking-wider">Course Instructor</h2>
+<p class="text-white font-extrabold text-base">Engr. Jess David A. Doria</p>
+<hr class="border-mapua-border"/>
+<p><i class="fa-solid fa-calendar-days text-mapua-redBright mr-2"></i>Term 2, Academic Year 2026–2027</p>
+<p><i class="fa-solid fa-book text-mapua-redBright mr-2"></i>BS Electronics Engineering</p>
+<p><i class="fa-solid fa-building-columns text-mapua-redBright mr-2"></i>Mapúa Institute of Technology at Laguna</p>
+</aside>
+</div>
+</header>
+<main class="syllabus-main">
+<section class="syllabus-panel"><span class="syllabus-kicker">Project Brief</span><h2>Design, Implementation, and Troubleshooting of a Secure Multi-Building Campus Network</h2><p>You are a junior network engineering consultancy commissioned to design the data communications infrastructure for a three-building academic satellite campus. Develop and defend a functional Cisco Packet Tracer network that supports teaching, administration, laboratories, guests, and shared services. This is a semi-open-ended engineering design challenge: requirements are fixed, but network architecture, addressing, interface allocations, and implementation choices must be justified by your team.</p><div class="syllabus-notice"><strong>Project format:</strong> Teams of 3–4 students · Cisco Packet Tracer · Individual live technical defense · Final presentation in Week 13.</div></section>
+
+<section class="syllabus-panel" id="design-generator" aria-labelledby="generator-title">
+  <span class="syllabus-kicker">Group-Specific Assignment</span>
+  <h2 id="generator-title">Network Design Requirements Generator</h2>
+  <p>Enter only the <strong>last four digits</strong> of each group member's student number. The same set of suffixes produces the same design brief, regardless of entry order. Each group must implement the common course requirements plus its assigned constraints below.</p>
+  <div class="generator-inputs">
+    <div class="generator-grid">
+      <div class="generator-field">
+        <label for="group-size">Group members</label>
+        <select id="group-size"><option value="3" selected>3 students</option><option value="4">4 students</option><option value="2">2 students (instructor-approved)</option></select>
+      </div>
+      <div class="generator-field"><label for="member-1">Member 1 — last four digits</label><input id="member-1" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 4827" /></div>
+      <div class="generator-field"><label for="member-2">Member 2 — last four digits</label><input id="member-2" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 1936" /></div>
+      <div class="generator-field" id="member-3-wrap"><label for="member-3">Member 3 — last four digits</label><input id="member-3" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 7504" /></div>
+      <div class="generator-field" id="member-4-wrap" hidden><label for="member-4">Member 4 — last four digits</label><input id="member-4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 2468" /></div>
+    </div>
+    <div class="generator-actions"><button type="button" class="generator-btn" id="generate-brief">Generate Design Brief</button><button type="button" class="generator-btn secondary" id="reset-brief">Clear Inputs</button></div>
+    <div id="generator-error" class="generator-error" role="status" aria-live="polite"></div>
+  </div>
+  <div id="generator-output" class="generator-output" hidden aria-live="polite">
+    <h3>Assigned Engineering Design Brief</h3>
+    <div class="generator-metrics" id="generator-metrics"></div>
+    <p class="generator-note" id="generator-calculation"></p>
+    <div class="syllabus-table-wrap"><table class="syllabus-table generator-table"><thead><tr><th>Design Parameter</th><th>Assigned Requirement</th></tr></thead><tbody id="generator-assignments"></tbody></table></div>
+    <div class="generator-status" id="generator-feedback" role="status" aria-live="polite" hidden></div>
+    <div class="generator-actions"><button type="button" class="generator-btn" id="copy-brief">Copy Design Brief</button><button type="button" class="generator-btn secondary" id="print-brief">Print / Save PDF</button><button type="button" class="generator-btn secondary" id="download-brief">Download TXT</button></div>
+  </div>
+  <div class="syllabus-notice"><strong>Assignment rule:</strong> Group seed = floor(sum of the four-digit suffixes ÷ group size). Base variant = seed mod 12. Additional independent constraints are selected using a stable, order-independent group fingerprint and modular indices. A base variant is <strong>not</strong> a unique group identifier. The generated requirement signature identifies the assigned constraints; different groups can still receive matching constraints.</div>
+</section>
+
+<section class="syllabus-panel"><span class="syllabus-kicker">Network Architecture</span><h2>Conceptual Topology</h2><p>This diagram identifies required network zones, not a prescribed final configuration. Your generated topology constraint takes precedence over this conceptual illustration. Teams must determine the precise devices, interfaces, backbone layout, and redundancy design.</p><div aria-label="ISP to edge router to campus core, connecting three building networks and centralized services" class="topology" role="img"><div class="node external">ISP / INTERNET</div><div class="connector"></div><div class="node router">R-EDGE · Campus Gateway</div><div class="connector"></div><div class="node core">Campus Core / Distribution</div><div class="branches"><div class="branch"><div class="connector"></div><div class="node">Building A<br/>Administration</div></div><div class="branch"><div class="connector"></div><div class="node">Building B<br/>Academic</div></div><div class="branch"><div class="connector"></div><div class="node">Building C<br/>Engineering</div></div></div><div class="services-note">Centralized services: DHCP · DNS · HTTP · NTP · Syslog</div></div></section>
+
+<section class="syllabus-panel"><span class="syllabus-kicker">Project Milestones</span><h2>13-Week Development Plan</h2><div class="syllabus-table-wrap"><table class="syllabus-table"><thead><tr><th>Week</th><th>Milestone</th><th>Expected Evidence</th></tr></thead><tbody><tr><td>1–3</td><td>Requirements analysis</td><td>Scope and preliminary design</td></tr><tr><td>4–5</td><td>Architecture and addressing plan</td><td>Topology and subnetting tables</td></tr><tr><td>6–7</td><td>Physical/logical build</td><td>Device inventory and base configuration</td></tr><tr><td>8–9</td><td>Routing and services</td><td>Connectivity and service tests</td></tr><tr><td>10</td><td>Security and redundancy</td><td>Access policy and failover evidence</td></tr><tr><td>11</td><td>Integration testing</td><td>Test matrix and troubleshooting log</td></tr><tr><td>12</td><td>Final submission</td><td>Packet Tracer and engineering report</td></tr><tr class="emphasis"><td>13</td><td>Live demonstration and defense</td><td>Instructor-observed technical assessment</td></tr></tbody></table></div></section>
+
+<section class="syllabus-panel"><span class="syllabus-kicker">Submission</span><h2>Required Deliverables</h2><div class="deliverables"><label><input type="checkbox"/> <span><strong>Packet Tracer (.pkt)</strong> — fully configured and saved campus network</span></label><label><input type="checkbox"/> <span><strong>Network design report (PDF)</strong> — requirements, topology, decisions, and assumptions</span></label><label><input type="checkbox"/> <span><strong>Addressing and VLAN table</strong> — calculations, gateways, ranges, and allocations</span></label><label><input type="checkbox"/> <span><strong>Configuration documentation</strong> — IOS commands and configuration evidence</span></label><label><input type="checkbox"/> <span><strong>Verification report</strong> — test matrix, outputs, screenshots, and simulation evidence</span></label><label><input type="checkbox"/> <span><strong>Troubleshooting log</strong> — symptoms, causes, fixes, and retesting</span></label></div></section>
+
+<section class="syllabus-panel"><span class="syllabus-kicker">Assessment Rubric</span><h2>Final Design Project Evaluation</h2><div class="rubric" id="rubric"><div class="rubric-row"><div class="rubric-head"><span>Network design and documentation</span><strong>20%</strong></div><div class="rubric-track"><div class="rubric-fill" style="width:100%"></div></div></div><div class="rubric-row"><div class="rubric-head"><span>IP addressing and switching</span><strong>15%</strong></div><div class="rubric-track"><div class="rubric-fill" style="width:75%"></div></div></div><div class="rubric-row"><div class="rubric-head"><span>Routing and connectivity</span><strong>15%</strong></div><div class="rubric-track"><div class="rubric-fill" style="width:75%"></div></div></div><div class="rubric-row"><div class="rubric-head"><span>Network services</span><strong>15%</strong></div><div class="rubric-track"><div class="rubric-fill" style="width:75%"></div></div></div><div class="rubric-row"><div class="rubric-head"><span>Security implementation</span><strong>10%</strong></div><div class="rubric-track"><div class="rubric-fill" style="width:50%"></div></div></div><div class="rubric-row"><div class="rubric-head"><span>Verification and troubleshooting</span><strong>15%</strong></div><div class="rubric-track"><div class="rubric-fill" style="width:75%"></div></div></div><div class="rubric-row"><div class="rubric-head"><span>Individual technical defense</span><strong>10%</strong></div><div class="rubric-track"><div class="rubric-fill" style="width:50%"></div></div></div></div><div class="assessment-final"><div><div class="font-extrabold">Total Project Score</div><div class="text-sm text-slate-300 mt-1">Team implementation plus individual technical defense</div></div><strong>100%</strong></div><p class="small-note">This rubric evaluates the design project itself. The course syllabus assigns the Final Course Assessment a 30% contribution to overall class standing.</p></section>
+<section class="syllabus-panel" aria-labelledby="detailed-brief-title">
+  <span class="syllabus-kicker">Next Step</span>
+  <h2 id="detailed-brief-title">Detailed Project Brief</h2>
+  <p>Review the complete project specifications, implementation rules, testing requirements, and submission instructions in the detailed project brief.</p>
+  <div class="generator-actions">
+    <a class="generator-btn" href="detailed_project_brief.html" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none">
+      <i class="fa-solid fa-file-lines" aria-hidden="true"></i> Open Detailed Project Brief
+      <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+    </a>
+  </div>
+  <p class="small-note">Placeholder link: update <code>detailed_project_brief.html</code> when the detailed project brief is available.</p>
+</section>
+</main>
+<footer class="bg-mapua-card border-t border-mapua-border py-8 text-center text-xs text-slate-400 px-4">
+<p class="font-bold text-white">
+    This laboratory manual is for internal circulation only.
+   </p>
+<p class="mt-2">
+    Excerpt from Cisco CCNA 200-301: Hands-on Mastery with Packet Tracer
+   </p>
+<p class="text-mapua-redBright font-extrabold mt-2">
+    © Copyright Reserved 2026
+   </p>
+<p class="mt-2">
+    No part of this manual may be reproduced, used, or stored without prior permission of the author, instructor, or the institution.
+   </p>
+</footer>
+<script>
+  (() => {
+    const canvas = document.getElementById('interactive-grid');
+    const ctx = canvas.getContext('2d', {alpha:true});
+    if (!ctx) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const spacing = 29;
+    let width=0, height=0, ratio=1, points=[], raf=0, last=0;
+    let mouse={x:-1000,y:-1000,active:false};
+    const resize=()=>{
+      width=window.innerWidth; height=window.innerHeight;
+      ratio=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.round(width*ratio); canvas.height=Math.round(height*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      points=[];
+      for(let y=spacing/2;y<height;y+=spacing) for(let x=spacing/2;x<width;x+=spacing)
+        points.push({x,y,energy:0,dx:0,dy:0});
+      draw(0);
+    };
+    const draw=(time)=>{
+      ctx.clearRect(0,0,width,height);
+      const dt=Math.min((time-last)||16,50); last=time;
+      for(const p of points){
+        const distance=Math.hypot(p.x-mouse.x,p.y-mouse.y);
+        if(mouse.active && distance<145){
+          p.energy=Math.max(p.energy,Math.pow(1-distance/145,1.6));
+          const angle=Math.atan2(p.y-mouse.y,p.x-mouse.x);
+          p.dx=Math.cos(angle)*p.energy*6; p.dy=Math.sin(angle)*p.energy*6;
+        }
+        p.energy*=Math.pow(.947,dt/16);
+        p.dx*=Math.pow(.89,dt/16); p.dy*=Math.pow(.89,dt/16);
+        const energy=p.energy;
+        ctx.beginPath();
+        ctx.arc(p.x+p.dx,p.y+p.dy,1.05+energy*2.15,0,Math.PI*2);
+        ctx.fillStyle=energy>.035?`rgba(227,27,35,${.17+energy*.68})`:'rgba(104,137,179,.19)';
+        ctx.fill();
+      }
+      if(!reduced && !document.hidden) raf=requestAnimationFrame(draw);
+    };
+    window.addEventListener('resize',resize,{passive:true});
+    if(finePointer && !reduced){
+      window.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.active=true;},{passive:true});
+      document.addEventListener('pointerout',e=>{if(!e.relatedTarget) mouse.active=false;});
+    }
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reduced){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(draw);}});
+    resize();
+    if(!reduced) raf=requestAnimationFrame(draw);
+  })();
+  </script>
+<script>
+(() => {
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const sizeInput = byId('group-size');
+  const error = byId('generator-error');
+  const output = byId('generator-output');
+  let current = null;
+  const profiles = {
+    topology: [
+      'Star: all three buildings connect to a central distribution point; include one documented alternate path.',
+      'Triangle: three building distribution nodes have routed links forming a triangle; demonstrate alternate-path routing.',
+      'Dual-homed: Building B has two independent uplinks to different distribution devices; document failover behavior.'
+    ],
+    gateway: [
+      'Building A hosts the campus edge router; demonstrate default-route propagation toward the ISP.',
+      'Building B hosts the campus edge router; document transit routing from A and C.',
+      'Building C hosts the campus edge router; document transit routing from A and B.'
+    ],
+    services: [
+      'Locate the primary DNS/HTTP server in Building A; use routed DHCP relay where needed.',
+      'Locate the primary DNS/HTTP server in Building B; use routed DHCP relay where needed.',
+      'Locate the primary DNS/HTTP server in Building C; use routed DHCP relay where needed.'
+    ],
+    security: [
+      'Students and guests cannot reach Finance; faculty may reach the internal HTTP server.',
+      'Students cannot reach Registrar; IT management may access all managed devices by SSH.',
+      'Guest Wi-Fi cannot reach any campus private subnet; Research can access the approved HTTP server.',
+      'ECE Laboratory clients cannot reach Finance; only management hosts may initiate SSH to routers and switches.'
+    ],
+    redundancy: [
+      'Provide a redundant uplink for Building A and demonstrate link failure/recovery.',
+      'Provide a redundant uplink for Building B and demonstrate link failure/recovery.',
+      'Provide a redundant uplink for Building C and demonstrate link failure/recovery.'
+    ],
+    capacity: [1,1.15,1.3,1.45],
+    ipv6: [
+      'Enable IPv6 on Faculty and ECE Laboratory segments.',
+      'Enable IPv6 on Registrar and Research segments.',
+      'Enable IPv6 on Students and Network Management segments.'
+    ],
+    troubleshooting: [
+      'Prepare a fault-isolation procedure for an incorrect trunk allowed-VLAN list.',
+      'Prepare a fault-isolation procedure for a missing OSPF network advertisement.',
+      'Prepare a fault-isolation procedure for an incorrect DHCP relay address.',
+      'Prepare a fault-isolation procedure for an ACL applied in the wrong direction.',
+      'Prepare a fault-isolation procedure for a disabled redundant uplink.'
+    ]
+  };
+  function hashString(value) {
+    let h = 2166136261;
+    for (let i=0;i<value.length;i++) {
+      h ^= value.charCodeAt(i);
+      h = Math.imul(h,16777619);
+    }
+    return h >>> 0;
+  }
+  function mod(n,m) { return ((n % m)+m)%m; }
+  function setSize() {
+    const n=Number(sizeInput.value);
+    byId('member-3-wrap').hidden=n<3;
+    byId('member-4-wrap').hidden=n<4;
+    output.hidden=true;
+    current=null;
+    error.textContent='';
+  }
+  function compute() {
+    const n=Number(sizeInput.value);
+    const ids=[];
+    for (let i=1;i<=n;i++) {
+      const value=byId('member-'+i).value.trim();
+      if (!/^\d{4}$/.test(value)) throw new Error('Enter exactly four digits for each of the '+n+' members.');
+      ids.push(value);
+    }
+    if (new Set(ids).size !== ids.length) throw new Error('Repeated four-digit suffixes were detected. Ask the instructor to verify this group before proceeding.');
+    ids.sort();
+    const sum=ids.reduce((acc,id)=>acc+Number(id),0);
+    const seed=Math.floor(sum/n);
+    const variant=mod(seed,12);
+    const fingerprint=hashString(n+'|'+ids.join('|'));
+    // Independent modular indices derived from a group-order-independent fingerprint.
+    const ix=(salt,length)=>hashString(fingerprint+'|'+salt)%length;
+    const top=ix('topology',3), edge=ix('edge',3), server=ix('server',3);
+    const sec=ix('security',4), redundant=ix('redundancy',3), cap=ix('capacity',4);
+    const ipv6=ix('ipv6',3), fault=ix('fault',5);
+    const block=ix('block',256); // 10.144.X.0/24 is a unique *candidate*, not guaranteed across groups.
+    const assignments=[
+      ['Backbone topology',profiles.topology[top]],
+      ['Campus edge placement',profiles.gateway[edge]],
+      ['Central service placement',profiles.services[server]],
+      ['Departmental access policy',profiles.security[sec]],
+      ['Redundancy emphasis',profiles.redundancy[redundant]],
+      ['Host capacity scaling',Math.round(profiles.capacity[cap]*100)+'% of each baseline host count (round up before subnetting).'],
+      ['IPv6 deployment',profiles.ipv6[ipv6]],
+      ['Troubleshooting focus',profiles.troubleshooting[fault]],
+      ['Addressing allocation','Use 10.144.0.0/16 as the campus address pool. Proposed group identifier: 10.144.'+block+'.0/24; this /24 is a label, NOT a limit on your VLSM allocation. Allocate sufficient nonoverlapping subnets within the /16.'],
+      ['Common compulsory requirements','All groups must implement VLANs, trunks, inter-VLAN routing, single-area OSPFv2, DHCP, DNS, HTTP, NAT/PAT, NTP, Syslog, SSH, ACLs, port security, WPA2, IPv6 on two segments, and verification evidence.']
+    ];
+    const signature=[variant,top,edge,server,sec,redundant,cap,ipv6,fault,block].join('-');
+    return {n,ids,sum,seed,variant,fingerprint,signature,assignments};
+  }
+  function textBrief() {
+    if (!current) return '';
+    return [
+      'ECE144L | GROUP-SPECIFIC CAMPUS NETWORK DESIGN BRIEF',
+      'Group code: ECE144L-'+current.seed+'-'+String(current.variant).padStart(2,'0')+'-'+current.fingerprint.toString(16).toUpperCase().padStart(8,'0'),
+      'Member suffixes (sorted): '+current.ids.join(', '),
+      'Sum: '+current.sum,
+      'Group seed: floor('+current.sum+' / '+current.n+') = '+current.seed,
+      'Base variant: '+current.seed+' mod 12 = '+current.variant,
+      'Requirement signature: '+current.signature,
+      '',
+      ...current.assignments.map(([key,value])=>key+': '+value),
+      '',
+      'The requirement signature identifies the generated constraints but does not guarantee class-wide uniqueness.',
+      'Use Cisco IOS CLI for router/switch configuration and submit verification evidence.'
+    ].join('\n');
+  }
+  function generate() {
+    try {
+      current=compute(); error.textContent=''; output.hidden=false;
+      const code='ECE144L-'+current.seed+'-'+String(current.variant).padStart(2,'0')+'-'+current.fingerprint.toString(16).toUpperCase().padStart(8,'0');
+      const metrics=byId('generator-metrics'); metrics.replaceChildren();
+      [['Group code',code],['Group seed',current.seed],['Base variant',String(current.variant).padStart(2,'0')]].forEach(([label,value])=>{
+        const cell=document.createElement('div');cell.className='generator-metric';
+        const small=document.createElement('small');small.textContent=label;
+        const strong=document.createElement('strong');strong.textContent=value;
+        cell.append(small,strong);metrics.append(cell);
+      });
+      byId('generator-calculation').textContent='Sorted suffixes: '+current.ids.join(' + ')+' = '+current.sum+'; floor('+current.sum+' ÷ '+current.n+') = '+current.seed+'; '+current.seed+' mod 12 = '+current.variant+'. Requirement signature: '+current.signature+'.';
+      const body=byId('generator-assignments');body.replaceChildren();
+      current.assignments.forEach(([label,value])=>{
+        const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');
+        a.textContent=label;b.textContent=value;tr.append(a,b);body.append(tr);
+      });
+      byId('generator-feedback').hidden=true;
+    } catch (e) { current=null;output.hidden=true;error.textContent=e.message; }
+  }
+  sizeInput.addEventListener('change',setSize);
+  for(let i=1;i<=4;i++) byId('member-'+i).addEventListener('input',()=>{output.hidden=true;current=null;error.textContent='';});
+  byId('generate-brief').addEventListener('click',generate);
+  byId('reset-brief').addEventListener('click',()=>{
+    for(let i=1;i<=4;i++)byId('member-'+i).value='';
+    current=null;output.hidden=true;error.textContent='';
+  });
+  byId('copy-brief').addEventListener('click',async()=>{
+    const value=textBrief();
+    try { await navigator.clipboard.writeText(value); byId('generator-feedback').hidden=false; byId('generator-feedback').textContent='Design brief copied.'; }
+    catch(e) { byId('generator-feedback').hidden=false; byId('generator-feedback').textContent='Clipboard unavailable. Use Download TXT instead.'; }
+  });
+  byId('print-brief').addEventListener('click',()=>window.print());
+  byId('download-brief').addEventListener('click',()=>{
+    if(!current)return;
+    const blob=new Blob([textBrief()],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='ECE144L_design_brief_'+current.seed+'.txt';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  setSize();
+})();
+</script>
+</body>
+</html>
