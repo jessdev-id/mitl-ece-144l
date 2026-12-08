@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080D1A">
+  <title>ECE144L | Part V Culminating Activity</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Montserrat', 'sans-serif'], mono: ['Fira Code', 'monospace'] },
+          colors: { mapua: { red: '#E31B23', redBright: '#FF2E36', navyDark: '#0A1428', card: '#0F1A2E', panel: '#162540', border: '#23385C', darkBg: '#080D1A' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin:0; font-family:'Montserrat',sans-serif; background:#080D1A; color:#f1f5f9; isolation:isolate; }
+    #interactive-grid { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; opacity:.9; }
+    body > nav, body > header, body > main, body > footer { position:relative; z-index:1; }
+    body > header { background:linear-gradient(to bottom,rgba(10,20,40,.91),rgba(15,26,46,.88),rgba(8,13,26,.78)) !important; }
+    .glass-panel-navy { background:rgba(22,37,64,.95); border:1px solid rgba(35,56,92,.6); }
+    .panel { background:rgba(15,26,46,.95); border:1px solid #2b405f; border-radius:18px; padding:clamp(18px,3vw,28px); min-width:0; }
+    .section-tag { display:inline-block; background:#E31B23; color:white; font-size:.69rem; font-weight:900; letter-spacing:.09em; padding:5px 10px; border-radius:5px; text-transform:uppercase; }
+    .muted { color:#b2c2d6; }
+    .task { min-width:0; background:#162540; border:1px solid #354968; border-radius:13px; padding:16px; }
+    .task > label { display:flex; align-items:flex-start; gap:12px; cursor:pointer; min-width:0; }
+    .task > label > span { min-width:0; overflow-wrap:anywhere; }
+    input[type=checkbox],input[type=radio] { accent-color:#E31B23; width:17px; height:17px; flex-shrink:0; margin-top:3px; }
+    textarea,input[type=text] { background:#0b1729; color:#fff; border:1px solid #435773; border-radius:9px; padding:11px 12px; width:100%; }
+    textarea:focus,input:focus { outline:2px solid #E31B23; outline-offset:2px; }
+    .btn { background:#E31B23; color:#fff; font-weight:800; border-radius:10px; padding:11px 17px; cursor:pointer; }
+    .btn.secondary { background:#1e3452; border:1px solid #4a6080; }
+    .btn:hover { filter:brightness(1.12); }
+    .mono,pre,code { font-family:'Fira Code',monospace; }
+    .quiz-card { display:block; min-width:0; }
+    .quiz-title { font-weight:800; font-size:.9rem; line-height:1.55; margin:0 0 14px; overflow-wrap:anywhere; }
+    .quiz-option { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border:1px solid #374c6b; border-radius:9px; cursor:pointer; margin-top:9px; width:100%; min-width:0; }
+    .quiz-option span { min-width:0; overflow-wrap:anywhere; line-height:1.5; }
+    .quiz-option:has(input:checked) { border-color:#E31B23; background:#321d2d; }
+    .progress-track { height:9px; background:#263954; border-radius:20px; overflow:hidden; }
+    .progress-fill { height:100%; width:0%; background:#E31B23; transition:width .2s; }
+    .table-wrap { overflow-x:auto; }
+    th,td { padding:11px; border-bottom:1px solid #334762; vertical-align:top; }
+    th { background:#243956; text-align:left; }
+    pre { background:#091221; color:#e5edf8; border:1px solid #344663; border-radius:10px; padding:17px; overflow-x:auto; font-size:.78rem; line-height:1.8; white-space:pre; }
+    footer { background:#0F1A2E; border-top:1px solid #23385C; }
+    @media print { nav,#interactive-grid,.no-print,header aside { display:none!important; } body { background:white;color:black; } .panel,.task { background:white;color:black;border:1px solid #999; } .muted { color:#444; } pre { color:black;background:white;white-space:pre-wrap; } }
+    @media(prefers-reduced-motion:reduce) { #interactive-grid { opacity:.5; } }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <canvas aria-hidden="true" id="interactive-grid"></canvas>
+  <nav class="sticky top-0 z-50 bg-mapua-card/95 backdrop-blur-md border-b border-mapua-border shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between min-h-20 gap-5 py-3">
+      <div class="flex items-center gap-3 min-w-0 shrink-0">
+        <div class="w-11 h-11 shrink-0 rounded-xl bg-mapua-red flex items-center justify-center"><i class="fa-solid fa-network-wired text-xl"></i></div>
+        <div><div class="font-black tracking-wider flex items-center gap-2 leading-tight">MAPÚA MCL <span class="text-[10px] bg-[#1B3461] px-2 py-1 rounded">MITL</span></div><div class="text-xs text-slate-300 font-semibold">ECE144L: Data Communications Laboratory</div></div>
+      </div>
+      <a class="text-xs font-bold px-3 py-2 rounded-lg hover:bg-mapua-panel transition" href="index.html">Learning Portal</a>
+    </div>
+  </nav>
+  <header class="border-b border-mapua-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-2 min-w-0"><div class="inline-block bg-mapua-red/20 border border-mapua-red/40 text-mapua-redBright rounded-full px-4 py-1 text-xs font-black mb-5">PART V · IP SERVICES</div><h1 class="text-3xl sm:text-5xl font-black leading-tight mb-5">Part V<br><span class="text-slate-200">Culminating Activity</span></h1><p class="text-slate-300 leading-relaxed max-w-2xl">Deploy and troubleshoot NAT, NTP, DNS, DHCP, Syslog and secure management services in Packet Tracer.</p></div>
+      <aside class="glass-panel-navy rounded-2xl p-6 text-xs space-y-3 w-full self-center"><h2 class="text-mapua-redBright uppercase font-black tracking-wider">Course Instructor</h2><p class="text-white font-extrabold text-base">Engr. Jess David A. Doria</p><hr class="border-mapua-border"><p><i class="fa-solid fa-calendar-days text-mapua-redBright mr-2"></i>Term 2, Academic Year 2026–2027</p><p><i class="fa-solid fa-book text-mapua-redBright mr-2"></i>BS Electronics Engineering</p><p><i class="fa-solid fa-building-columns text-mapua-redBright mr-2"></i>Mapúa Institute of Technology at Laguna</p></aside>
+    </div>
+  </header>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-7">
+    <div class="flex flex-wrap justify-between gap-3"><a href="index.html" class="text-sm font-bold text-slate-300 hover:text-white">← Back to laboratory portal</a><span class="text-xs text-slate-300 font-bold">PART V · CHAPTERS 17–20</span></div>
+    <section class="panel border-t-4 border-t-mapua-red"><span class="section-tag">Mission 05 · Culminating Activity</span><h2 class="text-2xl sm:text-3xl font-black mt-4 mb-3">Campus Network Services Deployment and Recovery Challenge</h2><p class="muted leading-relaxed">The campus training center is opening a new student computer laboratory. Its users need automatic IP addressing, DNS resolution, access to a simulated outside web server, consistent device time, centralized logs and encrypted router administration. As the assigned network services engineer, commission these services, prove they work, then diagnose and repair deliberately introduced failures.</p><div class="grid sm:grid-cols-3 gap-3 mt-6 text-sm"><div class="task"><div class="text-xs muted uppercase font-bold">Estimated duration</div><strong>180–240 minutes</strong></div><div class="task"><div class="text-xs muted uppercase font-bold">Work mode</div><strong>Individual · Hands-on</strong></div><div class="task"><div class="text-xs muted uppercase font-bold">Deliverables</div><strong>2 .pkt files + evidence report</strong></div></div></section>
+    <section class="panel"><span class="section-tag">01 · Mission Brief</span><h2 class="text-xl font-black mt-3 mb-4">Scope, outcomes and equipment</h2><div class="grid md:grid-cols-2 gap-4 text-sm"><div class="task"><strong>Chapter alignment</strong><p class="muted mt-2">Chapter 17: inside source NAT and PAT. Chapter 18: NTP client/server operation. Chapter 19: DNS and DHCP configuration and troubleshooting. Chapter 20: Syslog, SNMP/QoS concepts and SSH remote management.</p></div><div class="task"><strong>Acceptance criteria</strong><p class="muted mt-2">PC-A obtains a valid DHCP lease, resolves <code>portal.mcl.test</code>, and accesses the web server through PAT; R1 uses NTP, sends Syslog messages, and accepts SSH login; all services recover after fault repair.</p></div></div><h3 class="font-extrabold mt-5 mb-2">Equipment</h3><p class="muted text-sm">2 Cisco 2911 routers (R1 edge, ISP), 2 Catalyst 2960 switches (SW1, SW2), 2 PCs (PC-A, PC-B), 2 Packet Tracer Servers (SRV-SERVICES, SRV-WEB), Ethernet cables. Use IOS CLI for routers and switches. Packet Tracer Server Services and PC Desktop tabs are permitted for server/end-host applications.</p><p class="muted text-xs mt-3">This is an original instructor-designed scenario aligned to the book's Part V chapter topics. Packet Tracer supports a subset of real IOS services; the assessment focuses on functions demonstrable in the simulator.</p></section>
+    <section class="panel"><span class="section-tag">02 · Topology and Addressing</span><h2 class="text-xl font-black mt-3 mb-4">Required topology and network plan</h2><div class="task mb-5"><p class="text-xs muted uppercase font-bold mb-3">Logical reference · not a live Packet Tracer simulation</p><div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-center text-sm font-extrabold"><div class="task">PC-A<br><span class="muted text-xs">DHCP client</span></div><span class="text-mapua-redBright">──</span><div class="task">SW1<br><span class="muted text-xs">LAN</span></div><span class="text-mapua-redBright">──</span><div class="task">R1<br><span class="muted text-xs">NAT / DHCP / SSH</span></div><span class="text-mapua-redBright">──</span><div class="task">ISP<br><span class="muted text-xs">Router</span></div><span class="text-mapua-redBright">──</span><div class="task">SW2<br><span class="muted text-xs">Outside</span></div><span class="text-mapua-redBright">──</span><div class="task">SRV-WEB</div></div><p class="muted text-xs mt-4">Connect SRV-SERVICES and PC-B to SW1. The services server hosts DNS, NTP and Syslog; PC-B is a second DHCP/PAT client.</p></div><div class="table-wrap"><table class="w-full text-sm"><thead><tr><th>Device / Port</th><th>IPv4 / Mask</th><th>Gateway</th><th>Role</th></tr></thead><tbody><tr><td>R1 Gi0/0</td><td>192.168.30.1 /24</td><td>—</td><td>Inside LAN</td></tr><tr><td>R1 Gi0/1</td><td>203.0.113.2 /30</td><td>203.0.113.1</td><td>Outside / PAT</td></tr><tr><td>ISP Gi0/0</td><td>203.0.113.1 /30</td><td>—</td><td>Transit</td></tr><tr><td>ISP Gi0/1</td><td>198.51.100.1 /24</td><td>—</td><td>Outside LAN</td></tr><tr><td>SRV-SERVICES Fa0</td><td>192.168.30.10 /24</td><td>192.168.30.1</td><td>DNS, NTP, Syslog</td></tr><tr><td>SRV-WEB Fa0</td><td>198.51.100.10 /24</td><td>198.51.100.1</td><td>HTTP</td></tr><tr><td>PC-A / PC-B Fa0</td><td>DHCP /24</td><td>DHCP</td><td>Clients</td></tr></tbody></table></div><p class="muted text-xs mt-3">Use documentation-only IP ranges 203.0.113.0/24 and 198.51.100.0/24 in this simulated topology. Suggested cabling: PC-A→SW1 Fa0/1, PC-B→SW1 Fa0/2, SRV-SERVICES→SW1 Fa0/3, SW1 Fa0/24→R1 Gi0/0, R1 Gi0/1→ISP Gi0/0, ISP Gi0/1→SW2 Fa0/24, SW2 Fa0/1→SRV-WEB.</p></section>
+    <section class="panel"><div class="flex flex-wrap justify-between items-center gap-3"><div><span class="section-tag">03 · Practical Checkpoints</span><h2 class="text-xl font-black mt-3">Complete the engineering mission</h2></div><span id="progress-label" class="text-sm font-bold">0 of 12 tasks complete</span></div><div class="progress-track mt-4 mb-6"><div id="progress-fill" class="progress-fill"></div></div><div id="task-list" class="space-y-3"><div class="task"><label><input type="checkbox" class="task-check"><span><strong>1. Construct and label the topology</strong><span class="block muted text-sm mt-1">Place the specified devices, connect the exact ports, label every device and link, and capture E1.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>2. Configure router interfaces and routes</strong><span class="block muted text-sm mt-1">Assign interface IPs, add R1 default route via 203.0.113.1, and verify up/up links and route table. Save configurations. Capture E2.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>3. Prepare the two servers</strong><span class="block muted text-sm mt-1">Set static IPv4 addresses. On SRV-WEB enable HTTP. On SRV-SERVICES enable DNS, NTP and Syslog (where supported by your Packet Tracer version). Capture E3.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>4. Create the DNS record</strong><span class="block muted text-sm mt-1">On SRV-SERVICES DNS add A record portal.mcl.test → 198.51.100.10. Test name resolution after client configuration. Capture E4.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>5. Configure IOS DHCP on R1</strong><span class="block muted text-sm mt-1">Exclude 192.168.30.1–192.168.30.20. Create pool CAMPUS with network, default-router and dns-server values. Capture E5.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>6. Acquire DHCP leases</strong><span class="block muted text-sm mt-1">Set PC-A and PC-B to DHCP. Confirm unique addresses, mask, gateway and DNS; verify show ip dhcp binding. Capture E6.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>7. Configure PAT on R1</strong><span class="block muted text-sm mt-1">Mark Gi0/0 inside, Gi0/1 outside; match the campus subnet in ACL 1 and overload on Gi0/1. Capture E7.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>8. Verify outside web access and translations</strong><span class="block muted text-sm mt-1">From both PCs, ping 198.51.100.10 and browse http://portal.mcl.test. Inspect show ip nat translations; repeat traffic if table is empty. Capture E8.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>9. Configure NTP and verify clock</strong><span class="block muted text-sm mt-1">Point R1 to 192.168.30.10. Verify clock and NTP associations/status after simulated time has elapsed. Capture E9.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>10. Configure centralized Syslog</strong><span class="block muted text-sm mt-1">Set R1 logging host to 192.168.30.10; generate a harmless interface description change and inspect server Syslog messages. Capture E10.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>11. Configure secure SSH access</strong><span class="block muted text-sm mt-1">Set domain name, local username/secret, RSA key, SSH version 2, VTY login local and transport input ssh. Test SSH from PC-A. Capture E11.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>12. Inject, diagnose and restore faults</strong><span class="block muted text-sm mt-1">Run the two controlled faults below; capture failed tests, diagnostic outputs and successful retests. Save baseline and repaired snapshots. Capture E12.</span></span></label></div></div><p class="muted text-xs mt-4">Check items only after confirming them in Packet Tracer. The webpage cannot read or automatically assess your .pkt file.</p></section>
+    <section class="panel"><span class="section-tag">04 · IOS Command Reference</span><h2 class="text-xl font-black mt-3 mb-4">Configuration and verification guide</h2><p class="muted text-sm">The following are reference commands, not a single paste-ready script. Enter commands in the indicated IOS mode and confirm that interface names match your device. The server GUI is used only for simulated application services.</p><h3 class="font-extrabold mt-5 mb-2">R1 · Interfaces, default route and DHCP</h3><pre>Router&gt; enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# interface gigabitEthernet0/0
+R1(config-if)# description CAMPUS_LAN_TO_SW1
+R1(config-if)# ip address 192.168.30.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# interface gigabitEthernet0/1
+R1(config-if)# description TRANSIT_TO_ISP
+R1(config-if)# ip address 203.0.113.2 255.255.255.252
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1
+R1(config)# ip dhcp excluded-address 192.168.30.1 192.168.30.20
+R1(config)# ip dhcp pool CAMPUS
+R1(dhcp-config)# network 192.168.30.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.30.1
+R1(dhcp-config)# dns-server 192.168.30.10
+R1(dhcp-config)# exit</pre><h3 class="font-extrabold mt-5 mb-2">ISP · Transit and web LAN</h3><pre>Router&gt; enable
+Router# configure terminal
+Router(config)# hostname ISP
+ISP(config)# interface gigabitEthernet0/0
+ISP(config-if)# description TRANSIT_TO_R1
+ISP(config-if)# ip address 203.0.113.1 255.255.255.252
+ISP(config-if)# no shutdown
+ISP(config-if)# exit
+ISP(config)# interface gigabitEthernet0/1
+ISP(config-if)# description WEB_LAN_TO_SW2
+ISP(config-if)# ip address 198.51.100.1 255.255.255.0
+ISP(config-if)# no shutdown
+ISP(config-if)# end
+ISP# copy running-config startup-config</pre><h3 class="font-extrabold mt-5 mb-2">R1 · PAT, NTP and Syslog</h3><pre>R1# configure terminal
+R1(config)# access-list 1 permit 192.168.30.0 0.0.0.255
+R1(config)# interface gigabitEthernet0/0
+R1(config-if)# ip nat inside
+R1(config-if)# exit
+R1(config)# interface gigabitEthernet0/1
+R1(config-if)# ip nat outside
+R1(config-if)# exit
+R1(config)# ip nat inside source list 1 interface gigabitEthernet0/1 overload
+R1(config)# ntp server 192.168.30.10
+R1(config)# service timestamps log datetime msec
+R1(config)# logging 192.168.30.10
+R1(config)# logging trap informational
+R1(config)# end
+R1# copy running-config startup-config</pre><h3 class="font-extrabold mt-5 mb-2">R1 · SSH management</h3><pre>R1# configure terminal
+R1(config)# ip domain-name mcl.test
+R1(config)# username netadmin privilege 15 secret LabAccess2026!
+R1(config)# enable secret CampusEnable2026!
+R1(config)# crypto key generate rsa
+How many bits in the modulus [512]: 1024
+R1(config)# ip ssh version 2
+R1(config)# line vty 0 4
+R1(config-line)# login local
+R1(config-line)# transport input ssh
+R1(config-line)# end
+R1# copy running-config startup-config</pre><h3 class="font-extrabold mt-5 mb-2">Verification · Run after generating traffic</h3><pre>R1# show ip interface brief
+R1# show ip route
+R1# show ip dhcp binding
+R1# show ip nat statistics
+R1# show ip nat translations
+R1# show ntp associations
+R1# show ntp status
+R1# show logging
+R1# show ip ssh
+R1# show running-config</pre><p class="muted text-xs mt-3">Server settings: SRV-SERVICES → Services → DNS (On, A record), NTP (On), SYSLOG (On); SRV-WEB → Services → HTTP (On). PC-A → Desktop → Command Prompt can use <code>ipconfig /all</code>, <code>ping 198.51.100.10</code>, <code>nslookup portal.mcl.test</code> (if supported), and <code>ssh -l netadmin 192.168.30.1</code>. Use the Web Browser for HTTP. NTP/Syslog display details vary by Packet Tracer release. Credentials are demonstration-only and should not be reused on real systems.</p></section>
+    <section class="panel"><span class="section-tag">05 · Fault Injection</span><h2 class="text-xl font-black mt-3 mb-4">Controlled troubleshooting and recovery</h2><div class="task"><strong>Fault A — DHCP failure</strong><p class="muted text-sm mt-2">On R1, temporarily change the CAMPUS pool's default-router to <code>192.168.30.254</code>. Renew PC-A's DHCP lease and document its assigned gateway, failed external reachability and the relevant DHCP configuration. Restore <code>default-router 192.168.30.1</code>, renew the lease and retest. This demonstrates why a valid lease can still result in failed connectivity.</p></div><div class="task mt-3"><strong>Fault B — DNS failure</strong><p class="muted text-sm mt-2">On SRV-SERVICES, temporarily change <code>portal.mcl.test</code> to <code>198.51.100.99</code>. Compare browsing by name versus by direct IP <code>198.51.100.10</code>. Correct the A record, retry the browser and explain how DNS differs from routing and NAT.</p></div><p class="muted text-xs mt-3">Restore both faults before submission. Diagnose in order: interface → address/lease → gateway/route → NAT → DNS/service.</p></section>
+    <section class="panel"><span class="section-tag">06 · Evidence Log</span><h2 class="text-xl font-black mt-3 mb-4">Document verification and corrective action</h2><div class="grid md:grid-cols-2 gap-4"><label class="text-sm font-bold">Student Number<input id="student" type="text" placeholder="Enter student number" class="mt-2"></label><label class="text-sm font-bold">Packet Tracer version<input id="version" type="text" placeholder="e.g., 8.x" class="mt-2"></label></div><div class="mt-4 space-y-4"><label class="block text-sm font-bold">Service commissioning and NAT verification<textarea id="notes1" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label><label class="block text-sm font-bold">DHCP lease and DNS resolution evidence<textarea id="notes2" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label><label class="block text-sm font-bold">NTP, Syslog and SSH observations<textarea id="notes3" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label><label class="block text-sm font-bold">Fault symptoms, commands, corrections and retests<textarea id="notes4" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label><label class="block text-sm font-bold">Screenshot filenames (E1–E12)<textarea id="evidence" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label></div></section>
+    <section class="panel"><span class="section-tag">07 · Knowledge Check</span><h2 class="text-xl font-black mt-3 mb-4">Confirm your understanding</h2><p class="muted text-sm mb-5">Answer all ten questions. Each question and its answer options are aligned inside a dedicated card.</p><div id="quiz" class="space-y-5"></div><button id="grade" class="btn mt-6" type="button">Check my answers</button><div id="quiz-result" class="mt-4 text-sm font-bold" role="status" aria-live="polite"></div></section>
+    <section class="panel"><span class="section-tag">08 · Submission & Assessment</span><h2 class="text-xl font-black mt-3 mb-4">100-point assessment rubric</h2><div class="table-wrap"><table class="w-full text-sm"><thead><tr><th>Criterion</th><th>Evidence</th><th>Points</th></tr></thead><tbody><tr><td>Topology, cabling, router interface setup</td><td>E1–E2</td><td>15</td></tr><tr><td>Server services and DNS/HTTP operation</td><td>E3–E4</td><td>15</td></tr><tr><td>DHCP assignment and verification</td><td>E5–E6</td><td>15</td></tr><tr><td>PAT configuration and translation evidence</td><td>E7–E8</td><td>20</td></tr><tr><td>NTP, Syslog and SSH validation</td><td>E9–E11</td><td>20</td></tr><tr><td>Fault diagnosis, restoration and documentation</td><td>E12 and report</td><td>15</td></tr></tbody><tfoot class="font-black"><tr><td colspan="2">TOTAL</td><td>100</td></tr></tfoot></table></div><div class="task mt-5 text-sm"><strong>Submit these items:</strong><p class="muted mt-2">(1) <code>PART05_Baseline_YourSurname.pkt</code>; (2) <code>PART05_Repaired_YourSurname.pkt</code>; (3) exported evidence report and E1–E12 screenshots. The baseline is saved before fault injection, and the repaired file after all faults are corrected.</p></div><div class="flex flex-wrap gap-3 mt-5 no-print"><button id="export" class="btn" type="button">Export evidence report (.txt)</button><button id="print" class="btn secondary" type="button">Print / Save as PDF</button><button id="reset" class="btn secondary" type="button">Reset activity</button></div><p class="muted text-xs mt-4">This page stores progress and responses locally in the browser; it does not inspect or upload Packet Tracer files.</p></section>
+  </main>
+  <footer class="py-8 text-center text-xs text-slate-400 px-4"><p class="font-bold text-white">This laboratory manual is for internal circulation only.</p><p class="mt-2">Excerpt from Cisco CCNA 200-301: Hands-on Mastery with Packet Tracer</p><p class="text-mapua-redBright font-extrabold mt-2">© Copyright Reserved 2026</p><p class="mt-2">No part of this manual may be reproduced, used, or stored without prior permission of the author, instructor, or the institution.</p></footer>
+  <script>
+    'use strict';
+    const questions = [{"q": "Which NAT command marks the LAN-facing router interface?", "options": ["ip nat inside", "ip nat outside", "ip helper-address"], "answer": 0, "why": "The LAN-facing interface is marked ip nat inside."}, {"q": "Which command identifies the public-facing NAT interface?", "options": ["ip nat inside", "ip nat outside", "ip route nat"], "answer": 1, "why": "The ISP-facing interface uses ip nat outside."}, {"q": "What does PAT permit?", "options": ["Multiple private hosts sharing one public address through ports", "One DNS record per device", "Automatic time synchronization"], "answer": 0, "why": "PAT differentiates translations using transport-layer ports."}, {"q": "Which command verifies active NAT translations?", "options": ["show ip nat translations", "show ip dhcp binding", "show ntp associations"], "answer": 0, "why": "show ip nat translations displays translated flows."}, {"q": "Which command configures a Cisco router to use an NTP server?", "options": ["ntp server 192.168.30.10", "clock source dhcp", "ip ntp 192.168.30.10"], "answer": 0, "why": "ntp server specifies a time source."}, {"q": "Which service translates hostnames to IPv4 addresses?", "options": ["DNS", "DHCP", "Syslog"], "answer": 0, "why": "DNS resolves names to addresses."}, {"q": "Which DHCP option provides a client with its default gateway?", "options": ["default-router", "dns-server", "lease"], "answer": 0, "why": "default-router supplies the gateway in an IOS DHCP pool."}, {"q": "Why is ip helper-address required in some DHCP deployments?", "options": ["It forwards client broadcasts to a DHCP server on another subnet", "It translates private addresses", "It synchronizes time"], "answer": 0, "why": "A relay forwards DHCP requests across routed boundaries."}, {"q": "What command forwards IOS log messages to the logging server?", "options": ["logging 192.168.30.10", "ip dns server 192.168.30.10", "ntp server 192.168.30.10"], "answer": 0, "why": "logging followed by the server address configures remote syslog."}, {"q": "Which remote management protocol encrypts the session?", "options": ["SSH", "Telnet", "TFTP"], "answer": 0, "why": "SSH provides encrypted remote CLI access."}];
+    const quiz = document.getElementById('quiz');
+    questions.forEach((item,index) => {
+      const block = document.createElement('div');
+      block.className = 'task quiz-card';
+      const title = document.createElement('p');
+      title.className = 'quiz-title';
+      title.textContent = `${index + 1}. ${item.q}`;
+      block.appendChild(title);
+      item.options.forEach((option,choice) => {
+        const label = document.createElement('label');
+        label.className = 'quiz-option text-sm';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `question-${index}`;
+        input.value = String(choice);
+        const text = document.createElement('span');
+        text.textContent = option;
+        label.append(input,text);
+        block.appendChild(label);
+      });
+      const feedback = document.createElement('p');
+      feedback.id = `feedback-${index}`;
+      feedback.className = 'text-xs muted mt-3';
+      block.appendChild(feedback);
+      quiz.appendChild(block);
+    });
+    const checks = [...document.querySelectorAll('.task-check')];
+    const fields = ['student','version','notes1','notes2','notes3','notes4','evidence'];
+    const key = 'ece144l-part5-capstone-v1';
+    function updateProgress() {
+      const completed = checks.filter(c => c.checked).length;
+      document.getElementById('progress-label').textContent = `${completed} of ${checks.length} tasks complete`;
+      document.getElementById('progress-fill').style.width = `${100 * completed / checks.length}%`;
+    }
+    function save() {
+      const state = {
+        checks: checks.map(c => c.checked),
+        fields: Object.fromEntries(fields.map(id => [id,document.getElementById(id).value])),
+        answers: questions.map((_,i) => document.querySelector(`input[name="question-${i}"]:checked`)?.value ?? '')
+      };
+      try { localStorage.setItem(key,JSON.stringify(state)); } catch (_) {}
+      updateProgress();
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
+      checks.forEach((c,i) => c.checked = !!saved.checks?.[i]);
+      fields.forEach(id => document.getElementById(id).value = saved.fields?.[id] || '');
+      questions.forEach((_,i) => {
+        const value = saved.answers?.[i];
+        if(value !== undefined && value !== '') {
+          const el = document.querySelector(`input[name="question-${i}"][value="${value}"]`);
+          if(el) el.checked = true;
+        }
+      });
+    } catch (_) {}
+    updateProgress();
+    document.querySelectorAll('input,textarea').forEach(el => el.addEventListener('input',save));
+    document.getElementById('grade').addEventListener('click',() => {
+      let score = 0;
+      questions.forEach((item,i) => {
+        const selected = document.querySelector(`input[name="question-${i}"]:checked`);
+        const correct = selected && Number(selected.value) === item.answer;
+        if(correct) score++;
+        document.getElementById(`feedback-${i}`).textContent = `${correct ? 'Correct.' : 'Review:'} ${item.why}`;
+      });
+      document.getElementById('quiz-result').textContent = `Knowledge check: ${score} / ${questions.length} correct. Review the explanations and retry if needed.`;
+      save();
+    });
+    document.getElementById('export').addEventListener('click',() => {
+      const value = id => document.getElementById(id).value.trim() || '(not provided)';
+      const lines = [
+        'ECE144L - PART V CULMINATING ACTIVITY','Campus Network Services Deployment and Recovery Challenge','',
+        `Student: ${value('student')}`,`Packet Tracer version: ${value('version')}`,'','TASK COMPLETION',
+        ...checks.map((c,i) => `${i+1}. ${c.checked ? 'Completed' : 'Not completed'}`),
+        '','SERVICE COMMISSIONING AND NAT',value('notes1'),'','DHCP AND DNS VERIFICATION',value('notes2'),
+        '','NTP SYSLOG AND SSH',value('notes3'),'','FAULT DIAGNOSIS',value('notes4'),
+        '','SCREENSHOT EVIDENCE (E1-E12)',value('evidence'),'','KNOWLEDGE CHECK',
+        ...questions.map((q,i) => `${i+1}. ${q.q}\nAnswer: ${document.querySelector(`input[name="question-${i}"]:checked`)?.parentElement.textContent || '(not answered)'}`),
+        '','Attach the .pkt file and screenshots separately.'
+      ];
+      const blob = new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'PART05_Routing_Evidence_Report.txt';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    });
+    document.getElementById('print').addEventListener('click',() => window.print());
+    document.getElementById('reset').addEventListener('click',() => {
+      if(!confirm('Clear your locally saved progress and answers?')) return;
+      localStorage.removeItem(key);
+      checks.forEach(c => c.checked = false);
+      fields.forEach(id => document.getElementById(id).value = '');
+      document.querySelectorAll('input[type=radio]').forEach(el => el.checked = false);
+      document.querySelectorAll('[id^=feedback-]').forEach(el => el.textContent = '');
+      document.getElementById('quiz-result').textContent = '';
+      updateProgress();
+    });
+  </script>
+  <script>
+    (() => {
+      const canvas = document.getElementById('interactive-grid');
+      const ctx = canvas.getContext('2d',{alpha:true});
+      if(!ctx) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(pointer: fine)').matches;
+      const spacing = 29;
+      let width=0,height=0,ratio=1,points=[],raf=0,last=0;
+      const mouse={x:-1000,y:-1000,active:false};
+      const draw = time => {
+        ctx.clearRect(0,0,width,height);
+        const dt = Math.min((time-last)||16,50);
+        last=time;
+        for(const point of points) {
+          const distance = Math.hypot(point.x-mouse.x,point.y-mouse.y);
+          if(mouse.active && distance<145) {
+            point.energy=Math.max(point.energy,Math.pow(1-distance/145,1.6));
+            const angle=Math.atan2(point.y-mouse.y,point.x-mouse.x);
+            point.dx=Math.cos(angle)*point.energy*6;
+            point.dy=Math.sin(angle)*point.energy*6;
+          }
+          point.energy*=Math.pow(.947,dt/16);
+          point.dx*=Math.pow(.89,dt/16);
+          point.dy*=Math.pow(.89,dt/16);
+          ctx.beginPath();
+          ctx.arc(point.x+point.dx,point.y+point.dy,1.05+point.energy*2.15,0,Math.PI*2);
+          ctx.fillStyle=point.energy>.035?`rgba(227,27,35,${.17+point.energy*.68})`:'rgba(104,137,179,.19)';
+          ctx.fill();
+        }
+        if(!reduced && !document.hidden) raf=requestAnimationFrame(draw);
+      };
+      const resize=() => {
+        width=window.innerWidth;
+        height=window.innerHeight;
+        ratio=Math.min(window.devicePixelRatio||1,2);
+        canvas.width=Math.round(width*ratio);
+        canvas.height=Math.round(height*ratio);
+        ctx.setTransform(ratio,0,0,ratio,0,0);
+        points=[];
+        for(let y=spacing/2;y<height;y+=spacing) {
+          for(let x=spacing/2;x<width;x+=spacing) points.push({x,y,energy:0,dx:0,dy:0});
+        }
+        draw(0);
+      };
+      window.addEventListener('resize',resize,{passive:true});
+      if(finePointer && !reduced) {
+        window.addEventListener('pointermove',event => {mouse.x=event.clientX;mouse.y=event.clientY;mouse.active=true;},{passive:true});
+        document.addEventListener('pointerout',event => {if(!event.relatedTarget) mouse.active=false;});
+      }
+      document.addEventListener('visibilitychange',() => {
+        if(!document.hidden && !reduced) {
+          cancelAnimationFrame(raf);
+          last=0;
+          raf=requestAnimationFrame(draw);
+        }
+      });
+      resize();
+      if(!reduced) raf=requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>

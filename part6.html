@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080D1A">
+  <title>ECE144L | Part VI Culminating Activity</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Montserrat', 'sans-serif'], mono: ['Fira Code', 'monospace'] },
+          colors: { mapua: { red: '#E31B23', redBright: '#FF2E36', navyDark: '#0A1428', card: '#0F1A2E', panel: '#162540', border: '#23385C', darkBg: '#080D1A' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin:0; font-family:'Montserrat',sans-serif; background:#080D1A; color:#f1f5f9; isolation:isolate; }
+    #interactive-grid { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; opacity:.9; }
+    body > nav, body > header, body > main, body > footer { position:relative; z-index:1; }
+    body > header { background:linear-gradient(to bottom,rgba(10,20,40,.91),rgba(15,26,46,.88),rgba(8,13,26,.78)) !important; }
+    .glass-panel-navy { background:rgba(22,37,64,.95); border:1px solid rgba(35,56,92,.6); }
+    .panel { background:rgba(15,26,46,.95); border:1px solid #2b405f; border-radius:18px; padding:clamp(18px,3vw,28px); min-width:0; }
+    .section-tag { display:inline-block; background:#E31B23; color:white; font-size:.69rem; font-weight:900; letter-spacing:.09em; padding:5px 10px; border-radius:5px; text-transform:uppercase; }
+    .muted { color:#b2c2d6; }
+    .task { min-width:0; background:#162540; border:1px solid #354968; border-radius:13px; padding:16px; }
+    .task > label { display:flex; align-items:flex-start; gap:12px; cursor:pointer; min-width:0; }
+    .task > label > span { min-width:0; overflow-wrap:anywhere; }
+    input[type=checkbox],input[type=radio] { accent-color:#E31B23; width:17px; height:17px; flex-shrink:0; margin-top:3px; }
+    textarea,input[type=text] { background:#0b1729; color:#fff; border:1px solid #435773; border-radius:9px; padding:11px 12px; width:100%; }
+    textarea:focus,input:focus { outline:2px solid #E31B23; outline-offset:2px; }
+    .btn { background:#E31B23; color:#fff; font-weight:800; border-radius:10px; padding:11px 17px; cursor:pointer; }
+    .btn.secondary { background:#1e3452; border:1px solid #4a6080; }
+    .btn:hover { filter:brightness(1.12); }
+    .mono,pre,code { font-family:'Fira Code',monospace; }
+    .quiz-card { display:block; min-width:0; }
+    .quiz-title { font-weight:800; font-size:.9rem; line-height:1.55; margin:0 0 14px; overflow-wrap:anywhere; }
+    .quiz-option { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border:1px solid #374c6b; border-radius:9px; cursor:pointer; margin-top:9px; width:100%; min-width:0; }
+    .quiz-option span { min-width:0; overflow-wrap:anywhere; line-height:1.5; }
+    .quiz-option:has(input:checked) { border-color:#E31B23; background:#321d2d; }
+    .progress-track { height:9px; background:#263954; border-radius:20px; overflow:hidden; }
+    .progress-fill { height:100%; width:0%; background:#E31B23; transition:width .2s; }
+    .table-wrap { overflow-x:auto; }
+    th,td { padding:11px; border-bottom:1px solid #334762; vertical-align:top; }
+    th { background:#243956; text-align:left; }
+    pre { background:#091221; color:#e5edf8; border:1px solid #344663; border-radius:10px; padding:17px; overflow-x:auto; font-size:.78rem; line-height:1.8; white-space:pre; }
+    footer { background:#0F1A2E; border-top:1px solid #23385C; }
+    @media print { nav,#interactive-grid,.no-print,header aside { display:none!important; } body { background:white;color:black; } .panel,.task { background:white;color:black;border:1px solid #999; } .muted { color:#444; } pre { color:black;background:white;white-space:pre-wrap; } }
+    @media(prefers-reduced-motion:reduce) { #interactive-grid { opacity:.5; } }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <canvas aria-hidden="true" id="interactive-grid"></canvas>
+  <nav class="sticky top-0 z-50 bg-mapua-card/95 backdrop-blur-md border-b border-mapua-border shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between min-h-20 gap-5 py-3">
+      <div class="flex items-center gap-3 min-w-0 shrink-0">
+        <div class="w-11 h-11 shrink-0 rounded-xl bg-mapua-red flex items-center justify-center"><i class="fa-solid fa-network-wired text-xl"></i></div>
+        <div><div class="font-black tracking-wider flex items-center gap-2 leading-tight">MAPÚA MCL <span class="text-[10px] bg-[#1B3461] px-2 py-1 rounded">MITL</span></div><div class="text-xs text-slate-300 font-semibold">ECE144L: Data Communications Laboratory</div></div>
+      </div>
+      <a class="text-xs font-bold px-3 py-2 rounded-lg hover:bg-mapua-panel transition" href="index.html">Learning Portal</a>
+    </div>
+  </nav>
+  <header class="border-b border-mapua-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-2 min-w-0"><div class="inline-block bg-mapua-red/20 border border-mapua-red/40 text-mapua-redBright rounded-full px-4 py-1 text-xs font-black mb-5">PART VI · SECURITY FUNDAMENTALS</div><h1 class="text-3xl sm:text-5xl font-black leading-tight mb-5">Part VI<br><span class="text-slate-200">Culminating Activity</span></h1><p class="text-slate-300 leading-relaxed max-w-2xl">Secure campus device access, apply ACLs, harden switch ports and protect wireless connectivity in Packet Tracer.</p></div>
+      <aside class="glass-panel-navy rounded-2xl p-6 text-xs space-y-3 w-full self-center"><h2 class="text-mapua-redBright uppercase font-black tracking-wider">Course Instructor</h2><p class="text-white font-extrabold text-base">Engr. Jess David A. Doria</p><hr class="border-mapua-border"><p><i class="fa-solid fa-calendar-days text-mapua-redBright mr-2"></i>Term 2, Academic Year 2026–2027</p><p><i class="fa-solid fa-book text-mapua-redBright mr-2"></i>BS Electronics Engineering</p><p><i class="fa-solid fa-building-columns text-mapua-redBright mr-2"></i>Mapúa Institute of Technology at Laguna</p></aside>
+    </div>
+  </header>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-7">
+    <div class="flex flex-wrap justify-between gap-3"><a href="index.html" class="text-sm font-bold text-slate-300 hover:text-white">← Back to laboratory portal</a><span class="text-xs text-slate-300 font-bold">PART VI · CHAPTERS 21–24</span></div>
+    <section class="panel border-t-4 border-t-mapua-red"><span class="section-tag">Mission 06 · Culminating Activity</span><h2 class="text-2xl sm:text-3xl font-black mt-4 mb-3">Campus Network Security Hardening and Incident Response Challenge</h2><p class="muted leading-relaxed">A campus instructional laboratory is preparing for a security inspection. An unauthorized workstation must not reach the administration server, device management must be protected, switch access ports must reject unexpected endpoints, and students must connect through a protected wireless network. You are the junior security engineer assigned to harden, verify and recover the network without disrupting authorized access.</p><div class="grid sm:grid-cols-3 gap-3 mt-6 text-sm"><div class="task"><div class="text-xs muted uppercase font-bold">Estimated duration</div><strong>180–240 minutes</strong></div><div class="task"><div class="text-xs muted uppercase font-bold">Work mode</div><strong>Individual · Hands-on</strong></div><div class="task"><div class="text-xs muted uppercase font-bold">Deliverables</div><strong>2 .pkt files + evidence report</strong></div></div></section>
+    <section class="panel"><span class="section-tag">01 · Mission Brief</span><h2 class="text-xl font-black mt-3 mb-4">Scope, objectives and equipment</h2><div class="grid md:grid-cols-2 gap-4 text-sm"><div class="task"><strong>Chapter alignment</strong><p class="muted mt-2">Chapter 21: device access controls, local passwords and SSH. Chapter 22: IPv4 standard and extended ACLs. Chapter 23: Layer 2 port security and related protections. Chapter 24: WPA/WPA2/WPA3 concepts and Packet Tracer wireless security.</p></div><div class="task"><strong>Acceptance criteria</strong><p class="muted mt-2">R1 and SW1 are hardened and saved; SSH succeeds for the authorized technician; ACLs block the designated unauthorized host but permit authorized traffic; switch port security records permitted MACs and detects a test violation; a wireless laptop authenticates using WPA2-PSK/AES.</p></div></div><h3 class="font-extrabold mt-5 mb-2">Required devices</h3><p class="muted text-sm">1 Cisco 2911 router (R1), 2 Catalyst 2960 switches (SW1 and SW2), 3 wired PCs (PC-A, PC-B and PC-UNAUTH), 1 Server-PT (SRV-ADMIN), 1 wireless router WRT300N (AP1), 1 Laptop-PT (LAP-A), copper straight-through cables and a compatible wireless laptop module if needed. Configure Cisco IOS devices through the CLI; Packet Tracer wireless GUI and PC Desktop are permitted for wireless/end-host settings.</p><p class="muted text-xs mt-3">Original instructor-designed culminating activity based on the book's Part VI chapter themes. This exercise uses a simulated, isolated campus environment and demonstration-only credentials.</p></section>
+    <section class="panel"><span class="section-tag">02 · Topology and Addressing</span><h2 class="text-xl font-black mt-3 mb-4">Build the security inspection network</h2><div class="task mb-5"><p class="text-xs muted uppercase font-bold mb-3">Logical reference · not a live Packet Tracer simulation</p><div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-center text-sm font-extrabold"><div class="task">PC-A / PC-B<br><span class="muted text-xs">Authorized</span></div><span class="text-mapua-redBright">──</span><div class="task">SW1<br><span class="muted text-xs">Student LAN</span></div><span class="text-mapua-redBright">──</span><div class="task">R1<br><span class="muted text-xs">ACL boundary</span></div><span class="text-mapua-redBright">──</span><div class="task">SW2<br><span class="muted text-xs">Admin LAN</span></div><span class="text-mapua-redBright">──</span><div class="task">SRV-ADMIN</div></div><p class="muted text-xs mt-4">PC-UNAUTH and AP1 also connect to SW1; LAP-A connects wirelessly to AP1. AP1 is used as an access point: connect a LAN port to SW1, disable its DHCP server, and do not use its Internet/WAN port.</p></div><div class="table-wrap"><table class="w-full text-sm"><thead><tr><th>Device / Interface</th><th>IPv4 / Mask</th><th>Default gateway</th></tr></thead><tbody><tr><td>R1 Gi0/0 · Student LAN</td><td>192.168.10.1 /24</td><td>—</td></tr><tr><td>R1 Gi0/1 · Admin LAN</td><td>192.168.20.1 /24</td><td>—</td></tr><tr><td>SW1 VLAN 1 management</td><td>192.168.10.2 /24</td><td>192.168.10.1</td></tr><tr><td>PC-A</td><td>192.168.10.10 /24</td><td>192.168.10.1</td></tr><tr><td>PC-B</td><td>192.168.10.11 /24</td><td>192.168.10.1</td></tr><tr><td>PC-UNAUTH</td><td>192.168.10.99 /24</td><td>192.168.10.1</td></tr><tr><td>AP1 LAN management</td><td>192.168.10.3 /24</td><td>192.168.10.1</td></tr><tr><td>LAP-A wireless</td><td>192.168.10.30 /24</td><td>192.168.10.1</td></tr><tr><td>SRV-ADMIN</td><td>192.168.20.10 /24</td><td>192.168.20.1</td></tr></tbody></table></div><p class="muted text-xs mt-3">Port map: PC-A→SW1 Fa0/1; PC-B→SW1 Fa0/2; PC-UNAUTH→SW1 Fa0/3; AP1 LAN1→SW1 Fa0/4; SW1 Fa0/24→R1 Gi0/0; R1 Gi0/1→SW2 Fa0/24; SRV-ADMIN→SW2 Fa0/1. Do not apply the port-security test to the AP1 uplink because multiple wireless MAC addresses may appear behind it.</p></section>
+    <section class="panel"><div class="flex flex-wrap justify-between items-center gap-3"><div><span class="section-tag">03 · Practical Checkpoints</span><h2 class="text-xl font-black mt-3">Complete the security mission</h2></div><span id="progress-label" class="text-sm font-bold">0 of 12 tasks complete</span></div><div class="progress-track mt-4 mb-6"><div id="progress-fill" class="progress-fill"></div></div><div id="task-list" class="space-y-3"><div class="task"><label><input type="checkbox" class="task-check"><span><strong>1. Construct and label the network</strong><span class="block muted text-sm mt-1">Build the exact topology and cabling, name all devices and show interface labels. Evidence E1.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>2. Assign IPv4 addresses and verify the baseline</strong><span class="block muted text-sm mt-1">Configure router interfaces through IOS CLI and end-host addresses. Confirm PC-A, PC-B and PC-UNAUTH can initially reach SRV-ADMIN before ACLs. Evidence E2.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>3. Harden R1 access</strong><span class="block muted text-sm mt-1">Set enable secret, local admin account, domain, SSHv2, console login and VTY SSH-only access; add a banner. Save startup configuration. Evidence E3.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>4. Harden SW1 management</strong><span class="block muted text-sm mt-1">Set SW1 management SVI/default gateway, local admin, enable secret, SSHv2, console login and VTY SSH-only access. Save configuration. Evidence E4.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>5. Validate SSH and management restrictions</strong><span class="block muted text-sm mt-1">Use PC-A command prompt to SSH to R1 and SW1. Verify Telnet is not accepted on configured VTY lines. Evidence E5.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>6. Configure the extended ACL on R1</strong><span class="block muted text-sm mt-1">Block only PC-UNAUTH (192.168.10.99) from reaching SRV-ADMIN (192.168.20.10); explicitly permit remaining IPv4 traffic. Apply inbound on Gi0/0. Evidence E6.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>7. Verify both blocked and allowed flows</strong><span class="block muted text-sm mt-1">From PC-UNAUTH ping the admin server (must fail). From PC-A and PC-B ping it (must succeed). Check ACL counters. Evidence E7.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>8. Configure switch port security</strong><span class="block muted text-sm mt-1">On SW1 Fa0/1 and Fa0/2 use access mode, maximum 1 secure MAC, sticky learning and violation restrict. Generate traffic to learn addresses. Evidence E8.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>9. Test a port-security violation safely</strong><span class="block muted text-sm mt-1">Save baseline first; temporarily connect PC-UNAUTH to SW1 Fa0/1 after disconnecting PC-A. Generate traffic and inspect violation counters; restore PC-A and original wiring. Evidence E9.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>10. Deploy WPA2-protected wireless</strong><span class="block muted text-sm mt-1">Configure AP1 SSID MCL-SecureLab, WPA2-Personal/AES, a lab-only passphrase, disable AP1 DHCP, and join LAP-A. Confirm wireless IP reachability. Evidence E10.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>11. Inject and diagnose two controlled security faults</strong><span class="block muted text-sm mt-1">Introduce the specified ACL and wireless authentication faults, record failed tests and the cause, and restore the required policy. Evidence E11.</span></span></label></div><div class="task"><label><input type="checkbox" class="task-check"><span><strong>12. Perform final audit and save deliverables</strong><span class="block muted text-sm mt-1">Verify running/startup configurations, ACL counters, port-security status, SSH access and wireless connectivity. Save baseline and repaired .pkt files plus evidence. Evidence E12.</span></span></label></div></div><p class="muted text-xs mt-4">Only tick a checkpoint after completing it in Packet Tracer. This page cannot inspect .pkt files or independently validate configurations.</p></section>
+    <section class="panel"><span class="section-tag">04 · IOS Command Reference</span><h2 class="text-xl font-black mt-3 mb-4">Secure configuration and verification</h2><p class="muted text-sm">Use the prompts to track IOS modes. These are reference blocks for the specified topology; enter them on the correct device. If the router presents an initial configuration dialog, answer <code>no</code> and press Enter.</p><h3 class="font-extrabold mt-5 mb-2">R1 · Interfaces and device access control</h3><pre>Router&gt; enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# interface gigabitEthernet0/0
+R1(config-if)# description STUDENT_LAN_TO_SW1
+R1(config-if)# ip address 192.168.10.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# interface gigabitEthernet0/1
+R1(config-if)# description ADMIN_LAN_TO_SW2
+R1(config-if)# ip address 192.168.20.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# enable secret CampusEnable2026!
+R1(config)# service password-encryption
+R1(config)# banner motd #Authorized campus lab access only#
+R1(config)# username netadmin privilege 15 secret LabAccess2026!
+R1(config)# ip domain-name mcl.test
+R1(config)# crypto key generate rsa
+How many bits in the modulus [512]: 1024
+R1(config)# ip ssh version 2
+R1(config)# line console 0
+R1(config-line)# password ConsoleLab2026!
+R1(config-line)# login
+R1(config-line)# exit
+R1(config)# line vty 0 4
+R1(config-line)# login local
+R1(config-line)# transport input ssh
+R1(config-line)# end
+R1# copy running-config startup-config</pre><h3 class="font-extrabold mt-5 mb-2">SW1 · Management and SSH</h3><pre>Switch&gt; enable
+Switch# configure terminal
+Switch(config)# hostname SW1
+SW1(config)# interface vlan 1
+SW1(config-if)# ip address 192.168.10.2 255.255.255.0
+SW1(config-if)# no shutdown
+SW1(config-if)# exit
+SW1(config)# ip default-gateway 192.168.10.1
+SW1(config)# enable secret CampusEnable2026!
+SW1(config)# service password-encryption
+SW1(config)# username netadmin privilege 15 secret LabAccess2026!
+SW1(config)# ip domain-name mcl.test
+SW1(config)# crypto key generate rsa
+How many bits in the modulus [512]: 1024
+SW1(config)# ip ssh version 2
+SW1(config)# line console 0
+SW1(config-line)# password ConsoleLab2026!
+SW1(config-line)# login
+SW1(config-line)# exit
+SW1(config)# line vty 0 15
+SW1(config-line)# login local
+SW1(config-line)# transport input ssh
+SW1(config-line)# end
+SW1# copy running-config startup-config</pre><h3 class="font-extrabold mt-5 mb-2">R1 · Extended ACL for the unauthorized workstation</h3><pre>R1# configure terminal
+R1(config)# ip access-list extended PROTECT_ADMIN
+R1(config-ext-nacl)# deny ip host 192.168.10.99 host 192.168.20.10
+R1(config-ext-nacl)# permit ip any any
+R1(config-ext-nacl)# exit
+R1(config)# interface gigabitEthernet0/0
+R1(config-if)# ip access-group PROTECT_ADMIN in
+R1(config-if)# end
+R1# show access-lists
+R1# show ip interface gigabitEthernet0/0
+R1# copy running-config startup-config</pre><h3 class="font-extrabold mt-5 mb-2">SW1 · Sticky MAC port security on two wired PC ports</h3><pre>SW1# configure terminal
+SW1(config)# interface range fastEthernet0/1 - 2
+SW1(config-if-range)# switchport mode access
+SW1(config-if-range)# switchport port-security
+SW1(config-if-range)# switchport port-security maximum 1
+SW1(config-if-range)# switchport port-security mac-address sticky
+SW1(config-if-range)# switchport port-security violation restrict
+SW1(config-if-range)# end
+SW1# show port-security
+SW1# show port-security interface fastEthernet0/1
+SW1# show port-security address
+SW1# copy running-config startup-config</pre><h3 class="font-extrabold mt-5 mb-2">Verification · SSH, ACL, port security</h3><pre>PC-A&gt; ssh -l netadmin 192.168.10.1
+PC-A&gt; ssh -l netadmin 192.168.10.2
+PC-A&gt; ping 192.168.20.10
+PC-UNAUTH&gt; ping 192.168.20.10
+R1# show ip interface brief
+R1# show access-lists
+R1# show ip ssh
+SW1# show port-security interface fastEthernet0/1
+SW1# show port-security address
+SW1# show running-config</pre><p class="muted text-xs mt-3">PC-A and PC-UNAUTH prompts above denote the simulated PC Command Prompt, not Cisco IOS prompts. On AP1 (WRT300N), use its wireless GUI to set SSID <code>MCL-SecureLab</code>, WPA2-Personal with AES, and lab-only key <code>MCLSecure2026!</code>. Configure LAN IP <code>192.168.10.3</code>, turn DHCP off, and connect a LAN port (not WAN) to SW1. On LAP-A choose the matching SSID and key, then configure static IPv4 <code>192.168.10.30/24</code> with gateway <code>192.168.10.1</code>. If your Packet Tracer build offers WPA3, discuss its advantages but use WPA2-Personal/AES for this reproducible lab.</p></section>
+    <section class="panel"><span class="section-tag">05 · Fault Injection</span><h2 class="text-xl font-black mt-3 mb-4">Security policy troubleshooting</h2><div class="task"><strong>Fault A — ACL accidentally blocks authorized users</strong><p class="muted text-sm mt-2">On R1, temporarily add <code>deny ip host 192.168.10.10 host 192.168.20.10</code> <em>before</em> the permit statement using an appropriate sequence number in the named ACL. Verify PC-A now fails while PC-B still succeeds. Inspect <code>show access-lists</code>, remove only the accidental entry, and retest. Record the exact sequence number you used and the corrective command. Do not delete the intended PC-UNAUTH denial.</p></div><div class="task mt-3"><strong>Fault B — Wireless authentication mismatch</strong><p class="muted text-sm mt-2">On LAP-A, temporarily enter an incorrect WPA2 passphrase. Observe the connection failure. Restore <code>MCLSecure2026!</code>, reconnect and ping <code>192.168.10.1</code>. Explain why this failure occurs before IP-layer troubleshooting.</p></div><p class="muted text-xs mt-3">Perform both tests only in your own isolated Packet Tracer project. Preserve an authorized connectivity path and restore the intended settings before final submission.</p></section>
+    <section class="panel"><span class="section-tag">06 · Evidence Log</span><h2 class="text-xl font-black mt-3 mb-4">Document security verification and recovery</h2><div class="grid md:grid-cols-2 gap-4"><label class="text-sm font-bold">Student Number<input id="student" type="text" placeholder="Enter student number" class="mt-2"></label><label class="text-sm font-bold">Packet Tracer version<input id="version" type="text" placeholder="e.g., 8.x" class="mt-2"></label></div><div class="mt-4 space-y-4"><label class="block text-sm font-bold">Device access control and SSH test results<textarea id="notes1" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label><label class="block text-sm font-bold">ACL enforcement: blocked and allowed traffic<textarea id="notes2" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label><label class="block text-sm font-bold">Port-security and wireless authentication observations<textarea id="notes3" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label><label class="block text-sm font-bold">Fault symptoms, diagnostic commands and repairs<textarea id="notes4" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label><label class="block text-sm font-bold">Screenshot evidence filenames (E1–E12)<textarea id="evidence" rows="4" class="mt-2" placeholder="Record observations, outputs and filenames..."></textarea></label></div></section>
+    <section class="panel"><span class="section-tag">07 · Knowledge Check</span><h2 class="text-xl font-black mt-3 mb-4">Confirm your understanding</h2><p class="muted text-sm mb-5">Select one answer per question and check your results. Each question and all its options remain inside a single aligned card.</p><div id="quiz" class="space-y-5"></div><button id="grade" class="btn mt-6" type="button">Check my answers</button><div id="quiz-result" class="mt-4 text-sm font-bold" role="status" aria-live="polite"></div></section>
+    <section class="panel"><span class="section-tag">08 · Submission & Assessment</span><h2 class="text-xl font-black mt-3 mb-4">100-point assessment rubric</h2><div class="table-wrap"><table class="w-full text-sm"><thead><tr><th>Criterion</th><th>Evidence</th><th>Points</th></tr></thead><tbody><tr><td>Topology, IP addressing and baseline connectivity</td><td>E1–E2</td><td>15</td></tr><tr><td>Router and switch access hardening, SSH</td><td>E3–E5</td><td>20</td></tr><tr><td>ACL policy and positive/negative traffic tests</td><td>E6–E7</td><td>20</td></tr><tr><td>Switch port security and violation evidence</td><td>E8–E9</td><td>15</td></tr><tr><td>Wireless WPA2 security and client association</td><td>E10</td><td>15</td></tr><tr><td>Fault isolation, repair and evidence quality</td><td>E11–E12 and report</td><td>15</td></tr></tbody><tfoot class="font-black"><tr><td colspan="2">TOTAL</td><td>100</td></tr></tfoot></table></div><div class="task mt-5 text-sm"><strong>Submit these items:</strong><p class="muted mt-2">(1) <code>PART06_Baseline_YourSurname.pkt</code> saved after the initial hardened configuration and before fault injection; (2) <code>PART06_Repaired_YourSurname.pkt</code> saved after both faults are corrected; (3) exported evidence report and screenshots E1–E12. The baseline must contain the intended ACL, port-security and wireless settings.</p></div><div class="flex flex-wrap gap-3 mt-5 no-print"><button id="export" class="btn" type="button">Export evidence report (.txt)</button><button id="print" class="btn secondary" type="button">Print / Save as PDF</button><button id="reset" class="btn secondary" type="button">Reset activity</button></div><p class="muted text-xs mt-4">The page stores progress locally; it does not inspect, upload or automatically grade Packet Tracer configurations.</p></section>
+  </main>
+  <footer class="py-8 text-center text-xs text-slate-400 px-4"><p class="font-bold text-white">This laboratory manual is for internal circulation only.</p><p class="mt-2">Excerpt from Cisco CCNA 200-301: Hands-on Mastery with Packet Tracer</p><p class="text-mapua-redBright font-extrabold mt-2">© Copyright Reserved 2026</p><p class="mt-2">No part of this manual may be reproduced, used, or stored without prior permission of the author, instructor, or the institution.</p></footer>
+  <script>
+    'use strict';
+    const questions = [{"q": "Which IOS command protects privileged EXEC mode with a hashed secret?", "options": ["enable secret", "enable password", "line console 0"], "answer": 0, "why": "enable secret protects privileged EXEC access."}, {"q": "Which VTY setting restricts remote access to SSH?", "options": ["transport input ssh", "login local", "service password-encryption"], "answer": 0, "why": "transport input ssh prevents Telnet sessions on those lines."}, {"q": "Which command displays IPv4 ACL entries and counters?", "options": ["show access-lists", "show vlan brief", "show mac address-table"], "answer": 0, "why": "show access-lists shows ACEs and hit counters."}, {"q": "Where is a standard IPv4 ACL generally placed to minimize unintended filtering?", "options": ["Near the destination", "Near the source", "On every access port"], "answer": 0, "why": "Standard ACLs match source IPv4 addresses only; placement near the destination reduces unwanted impact."}, {"q": "What is the implicit final rule of an IPv4 ACL?", "options": ["deny any", "permit any", "log all"], "answer": 0, "why": "Unmatched traffic is denied by the implicit deny."}, {"q": "Which command enables port security on a switch access interface?", "options": ["switchport port-security", "switchport mode trunk", "ip access-group"], "answer": 0, "why": "Port security applies to supported Layer 2 access ports."}, {"q": "What does a sticky secure MAC address do?", "options": ["Learns and records permitted source MAC addresses", "Encrypts Ethernet frames", "Disables the port immediately"], "answer": 0, "why": "Sticky learning dynamically records secure MAC addresses in the running configuration."}, {"q": "Which command checks port-security violations and secure MAC counts?", "options": ["show port-security interface fastEthernet0/1", "show ip route", "show cdp neighbors"], "answer": 0, "why": "The port-security interface display provides status and violation information."}, {"q": "Which wireless security option is suitable for this Packet Tracer WPA2-Personal assessment?", "options": ["WPA2-PSK with AES", "Open authentication", "WEP"], "answer": 0, "why": "WPA2-Personal with AES is the required lab security setting."}, {"q": "Which action best verifies that an ACL blocks only the intended host?", "options": ["Test both blocked and allowed source hosts", "Check only the denied host", "Disable the ACL after configuration"], "answer": 0, "why": "Positive and negative tests establish both enforcement and continued availability."}];
+    const quiz = document.getElementById('quiz');
+    questions.forEach((item,index) => {
+      const block = document.createElement('div');
+      block.className = 'task quiz-card';
+      const title = document.createElement('p');
+      title.className = 'quiz-title';
+      title.textContent = `${index + 1}. ${item.q}`;
+      block.appendChild(title);
+      item.options.forEach((option,choice) => {
+        const label = document.createElement('label');
+        label.className = 'quiz-option text-sm';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `question-${index}`;
+        input.value = String(choice);
+        const text = document.createElement('span');
+        text.textContent = option;
+        label.append(input,text);
+        block.appendChild(label);
+      });
+      const feedback = document.createElement('p');
+      feedback.id = `feedback-${index}`;
+      feedback.className = 'text-xs muted mt-3';
+      block.appendChild(feedback);
+      quiz.appendChild(block);
+    });
+    const checks = [...document.querySelectorAll('.task-check')];
+    const fields = ['student','version','notes1','notes2','notes3','notes4','evidence'];
+    const key = 'ece144l-part6-capstone-v1';
+    function updateProgress() {
+      const completed = checks.filter(c => c.checked).length;
+      document.getElementById('progress-label').textContent = `${completed} of ${checks.length} tasks complete`;
+      document.getElementById('progress-fill').style.width = `${100 * completed / checks.length}%`;
+    }
+    function save() {
+      const state = {
+        checks: checks.map(c => c.checked),
+        fields: Object.fromEntries(fields.map(id => [id,document.getElementById(id).value])),
+        answers: questions.map((_,i) => document.querySelector(`input[name="question-${i}"]:checked`)?.value ?? '')
+      };
+      try { localStorage.setItem(key,JSON.stringify(state)); } catch (_) {}
+      updateProgress();
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
+      checks.forEach((c,i) => c.checked = !!saved.checks?.[i]);
+      fields.forEach(id => document.getElementById(id).value = saved.fields?.[id] || '');
+      questions.forEach((_,i) => {
+        const value = saved.answers?.[i];
+        if(value !== undefined && value !== '') {
+          const el = document.querySelector(`input[name="question-${i}"][value="${value}"]`);
+          if(el) el.checked = true;
+        }
+      });
+    } catch (_) {}
+    updateProgress();
+    document.querySelectorAll('input,textarea').forEach(el => el.addEventListener('input',save));
+    document.getElementById('grade').addEventListener('click',() => {
+      let score = 0;
+      questions.forEach((item,i) => {
+        const selected = document.querySelector(`input[name="question-${i}"]:checked`);
+        const correct = selected && Number(selected.value) === item.answer;
+        if(correct) score++;
+        document.getElementById(`feedback-${i}`).textContent = `${correct ? 'Correct.' : 'Review:'} ${item.why}`;
+      });
+      document.getElementById('quiz-result').textContent = `Knowledge check: ${score} / ${questions.length} correct. Review the explanations and retry if needed.`;
+      save();
+    });
+    document.getElementById('export').addEventListener('click',() => {
+      const value = id => document.getElementById(id).value.trim() || '(not provided)';
+      const lines = [
+        'ECE144L - PART VI CULMINATING ACTIVITY','Campus Network Security Hardening and Incident Response Challenge','',
+        `Student: ${value('student')}`,`Packet Tracer version: ${value('version')}`,'','TASK COMPLETION',
+        ...checks.map((c,i) => `${i+1}. ${c.checked ? 'Completed' : 'Not completed'}`),
+        '','DEVICE ACCESS CONTROL AND SSH',value('notes1'),'','ACL AND TRAFFIC VERIFICATION',value('notes2'),
+        '','SWITCH PORT AND WIRELESS SECURITY',value('notes3'),'','FAULT DIAGNOSIS',value('notes4'),
+        '','SCREENSHOT EVIDENCE (E1-E12)',value('evidence'),'','KNOWLEDGE CHECK',
+        ...questions.map((q,i) => `${i+1}. ${q.q}\nAnswer: ${document.querySelector(`input[name="question-${i}"]:checked`)?.parentElement.textContent || '(not answered)'}`),
+        '','Attach the .pkt file and screenshots separately.'
+      ];
+      const blob = new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'PART06_Security_Evidence_Report.txt';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    });
+    document.getElementById('print').addEventListener('click',() => window.print());
+    document.getElementById('reset').addEventListener('click',() => {
+      if(!confirm('Clear your locally saved progress and answers?')) return;
+      localStorage.removeItem(key);
+      checks.forEach(c => c.checked = false);
+      fields.forEach(id => document.getElementById(id).value = '');
+      document.querySelectorAll('input[type=radio]').forEach(el => el.checked = false);
+      document.querySelectorAll('[id^=feedback-]').forEach(el => el.textContent = '');
+      document.getElementById('quiz-result').textContent = '';
+      updateProgress();
+    });
+  </script>
+  <script>
+    (() => {
+      const canvas = document.getElementById('interactive-grid');
+      const ctx = canvas.getContext('2d',{alpha:true});
+      if(!ctx) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(pointer: fine)').matches;
+      const spacing = 29;
+      let width=0,height=0,ratio=1,points=[],raf=0,last=0;
+      const mouse={x:-1000,y:-1000,active:false};
+      const draw = time => {
+        ctx.clearRect(0,0,width,height);
+        const dt = Math.min((time-last)||16,50);
+        last=time;
+        for(const point of points) {
+          const distance = Math.hypot(point.x-mouse.x,point.y-mouse.y);
+          if(mouse.active && distance<145) {
+            point.energy=Math.max(point.energy,Math.pow(1-distance/145,1.6));
+            const angle=Math.atan2(point.y-mouse.y,point.x-mouse.x);
+            point.dx=Math.cos(angle)*point.energy*6;
+            point.dy=Math.sin(angle)*point.energy*6;
+          }
+          point.energy*=Math.pow(.947,dt/16);
+          point.dx*=Math.pow(.89,dt/16);
+          point.dy*=Math.pow(.89,dt/16);
+          ctx.beginPath();
+          ctx.arc(point.x+point.dx,point.y+point.dy,1.05+point.energy*2.15,0,Math.PI*2);
+          ctx.fillStyle=point.energy>.035?`rgba(227,27,35,${.17+point.energy*.68})`:'rgba(104,137,179,.19)';
+          ctx.fill();
+        }
+        if(!reduced && !document.hidden) raf=requestAnimationFrame(draw);
+      };
+      const resize=() => {
+        width=window.innerWidth;
+        height=window.innerHeight;
+        ratio=Math.min(window.devicePixelRatio||1,2);
+        canvas.width=Math.round(width*ratio);
+        canvas.height=Math.round(height*ratio);
+        ctx.setTransform(ratio,0,0,ratio,0,0);
+        points=[];
+        for(let y=spacing/2;y<height;y+=spacing) {
+          for(let x=spacing/2;x<width;x+=spacing) points.push({x,y,energy:0,dx:0,dy:0});
+        }
+        draw(0);
+      };
+      window.addEventListener('resize',resize,{passive:true});
+      if(finePointer && !reduced) {
+        window.addEventListener('pointermove',event => {mouse.x=event.clientX;mouse.y=event.clientY;mouse.active=true;},{passive:true});
+        document.addEventListener('pointerout',event => {if(!event.relatedTarget) mouse.active=false;});
+      }
+      document.addEventListener('visibilitychange',() => {
+        if(!document.hidden && !reduced) {
+          cancelAnimationFrame(raf);
+          last=0;
+          raf=requestAnimationFrame(draw);
+        }
+      });
+      resize();
+      if(!reduced) raf=requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
