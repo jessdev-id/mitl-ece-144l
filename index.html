@@ -11,6 +11,16 @@
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&amp;family=Montserrat:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
   <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Montserrat', 'sans-serif'], mono: ['Fira Code', 'monospace'] }, colors: { mapua: { red: '#E31B23', redDark: '#C51017', redBright: '#FF2E36', navy: '#112244', navyDark: '#0A1428', navyLight: '#1B3461', silver: '#CBD5E1', darkBg: '#080D1A', card: '#0F1A2E', panel: '#162540', border: '#23385C' } } } } }</script>
+  <script>
+    // Restore appearance before the page is painted. Dark is the original default.
+    (() => {
+      let theme = 'dark';
+      try {
+        if (localStorage.getItem('ece144l-theme') === 'light') theme = 'light';
+      } catch (_) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <style>
 
     :root {
@@ -345,6 +355,151 @@
     .part { background:linear-gradient(135deg,rgba(18,32,54,.93),rgba(16,26,44,.93)); }
     @media (prefers-reduced-motion:reduce) { #interactive-grid { opacity:.5; } }
 
+
+    /* Appearance control: shared navigation, independent color themes. */
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid #526681;
+      border-radius: 7px;
+      background: #162540;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .theme-toggle:hover { background: #23385c; }
+    .theme-toggle:focus-visible, nav a:focus-visible {
+      outline: 2px solid #E31B23;
+      outline-offset: 3px;
+    }
+    body > nav { position: sticky; top: 0; z-index: 50; }
+    nav > div > div:last-child { flex-wrap: wrap; justify-content: flex-end; }
+    main.container { padding-top: 24px; }
+    #catalog-title { scroll-margin-top: 150px; }
+    @media (max-width: 1050px) {
+      nav > div { flex-wrap: wrap; gap: 8px !important; }
+      nav > div > div:last-child { justify-content: flex-start; }
+    }
+    @media (max-width: 520px) {
+      nav > div > div:first-child { flex-shrink: 1; }
+      nav a { padding: 8px !important; }
+      .theme-toggle { padding: 7px 9px; }
+      body > nav { position: relative; }
+    }
+
+    /* Light appearance: inspired by the institutional LMS reference. */
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --panel-2: #f0f3f7;
+      --line: #d4dae2;
+      --text: #172334;
+      --muted: #526174;
+      --green: #176344;
+    }
+    html[data-theme="light"] body {
+      background: var(--bg);
+      color: var(--text);
+    }
+    html[data-theme="light"] body > nav {
+      background: #002855;
+      color: #ffffff;
+      border-color: #183e67;
+      box-shadow: 0 2px 8px #001c3820;
+    }
+    html[data-theme="light"] nav a:hover { background: #25486d; }
+    html[data-theme="light"] nav a[href="#catalog-title"] {
+      background: #ffffff20;
+      box-shadow: inset 0 -2px #ffffff;
+    }
+    html[data-theme="light"] body > header {
+      background: #ffffff !important;
+      border-color: var(--line);
+    }
+    html[data-theme="light"] header h1,
+    html[data-theme="light"] header h1 span { color: #002855; }
+    html[data-theme="light"] header .text-slate-300 { color: #475569; }
+    html[data-theme="light"] header .text-mapua-redBright { color: #b31320; }
+    html[data-theme="light"] header .inline-block {
+      background: #fff1f1;
+      border-color: #e7b5b8;
+    }
+    html[data-theme="light"] .glass-panel-navy {
+      background: #f5f7fa;
+      border: 1px solid #d4dae2;
+      border-radius: 8px;
+      border-left: 4px solid #002855;
+    }
+    html[data-theme="light"] header aside .text-white { color: #172334; }
+    html[data-theme="light"] header aside hr { border-color: #d4dae2; }
+    html[data-theme="light"] .search {
+      background: #fff;
+      border-color: #8995a5;
+      color: #172334;
+      border-radius: 5px;
+    }
+    html[data-theme="light"] .search::placeholder { color: #64748b; }
+    html[data-theme="light"] .part {
+      background: #fff;
+      border: 1px solid #d4dae2;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px #17233408;
+    }
+    html[data-theme="light"] .part-heading { border-color: #dce1e8; }
+    html[data-theme="light"] .part-heading h3 { color: #002855; }
+    html[data-theme="light"] .part-count {
+      background: #eef2f7;
+      border-color: #d4dae2;
+      color: #42536a;
+    }
+    html[data-theme="light"] .lab-card {
+      background: #fff;
+      border: 1px solid #cbd3de;
+      border-radius: 6px;
+      color: #172334;
+      box-shadow: 0 1px 3px #1723340a;
+    }
+    html[data-theme="light"] a.lab-card { border-top: 3px solid #002855; }
+    html[data-theme="light"] a.lab-card:hover {
+      background: #f7faff;
+      border-color: #31577d;
+      box-shadow: 0 4px 12px #00285515;
+      transform: translateY(-2px);
+    }
+    html[data-theme="light"] .lab-card.locked { background: #f3f5f8; }
+    html[data-theme="light"] .lab-number { color: #42536a; }
+    html[data-theme="light"] .lab-card p { color: #526174; }
+    html[data-theme="light"] .status { color: #475569; background: #e7ebf0; }
+    html[data-theme="light"] .status.ready { color: #176344; background: #e5f3eb; }
+    html[data-theme="light"] a.lab-card .lab-action { color: #174c79; }
+    html[data-theme="light"] .locked .lab-action { color: #526174; }
+    html[data-theme="light"] .lab-card.capstone {
+      background: #fff5f5;
+      border-color: #e2b7bb;
+    }
+    html[data-theme="light"] .lab-card.capstone.available { border-top: 3px solid #E31B23; }
+    html[data-theme="light"] .lab-card.capstone h4 { color: #172334; }
+    html[data-theme="light"] .lab-card.capstone .lab-number,
+    html[data-theme="light"] .lab-card.capstone .lab-action { color: #a81722; }
+    html[data-theme="light"] a.lab-card.capstone:hover { background: #ffeded; border-color: #b31320; }
+    html[data-theme="light"] footer {
+      background: #ffffff;
+      border-color: #d4dae2;
+      color: #526174;
+    }
+    html[data-theme="light"] footer .text-white { color: #172334; }
+    html[data-theme="light"] footer p.text-mapua-redBright { color: #b31320; }
+    html[data-theme="light"] #interactive-grid { opacity: .45; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
   </style>
 </head>
 <body class="bg-mapua-darkBg text-slate-100 antialiased min-h-screen">
@@ -366,6 +521,10 @@
         <a class="px-3 py-2 rounded-lg hover:bg-mapua-panel transition" href="syllabus.html">Course Syllabus</a>
         <a class="px-3 py-2 rounded-lg hover:bg-mapua-panel transition" href="#catalog-title">Laboratory Activities</a>
         <a class="px-3 py-2 rounded-lg hover:bg-mapua-panel transition" href="project.html">Course Project</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          <span>Light mode</span>
+        </button>
       </div>
     </div>
   </nav>
@@ -794,6 +953,29 @@
     resize();
     if(!reduced) raf=requestAnimationFrame(draw);
   })();
+  </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const button = document.getElementById('theme-toggle');
+      const icon = button.querySelector('i');
+      const label = button.querySelector('span');
+      function apply(theme) {
+        const light = theme === 'light';
+        root.dataset.theme = theme;
+        button.setAttribute('aria-pressed', String(light));
+        button.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+        icon.className = light ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+        label.textContent = light ? 'Dark mode' : 'Light mode';
+        document.querySelector('meta[name="theme-color"]').content = light ? '#002855' : '#080D1A';
+      }
+      apply(root.dataset.theme);
+      button.addEventListener('click', () => {
+        const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        apply(theme);
+        try { localStorage.setItem('ece144l-theme', theme); } catch (_) {}
+      });
+    })();
   </script>
 </body>
 </html>
